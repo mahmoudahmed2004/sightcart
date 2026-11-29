@@ -36,7 +36,7 @@ Try text search for “table lamp”, or upload a product photo and optionally a
 - [ABO listing and image manifest](data/abo-catalog.json) · [Assembly catalog source](data/catalog-license.txt)
 - [Amazon Berkeley Objects dataset](https://registry.opendata.aws/amazon-berkeley-objects/) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 
-The catalog supplement uses Amazon.com images from Amazon Berkeley Objects. Dataset and benchmarks by Matthieu Guillaumin, Thomas Dideriksen, Kenan Deng, Himanshu Arora, Jasmine Collins and Jitendra Malik. Downloaded images are resized by the source and converted to WebP. The listing manifest records source IDs and attribution. The baseline reuses Assembly `dc7c675` and Framefind `77a721f`. See the plan for the proposed 30,000-image product-specific training run and evaluation.
+The catalog supplement uses Amazon.com images from Amazon Berkeley Objects. Dataset and benchmarks by Matthieu Guillaumin, Thomas Dideriksen, Kenan Deng, Himanshu Arora, Jasmine Collins and Jitendra Malik. Downloaded images are resized by the source and converted to WebP. The listing manifest records source IDs and attribution. The baseline reuses Assembly `dc7c675` and Framefind `77a721f`. The default photo adapter was trained on 30,000 product photos in Colab.
 ## Baseline smoke results
 
 The 250-item vector index was built locally from frozen SigLIP 2 Base, with one gallery image per SKU. In a two-example check using different ABO room photographs, cropped around the chair, Aiden ranked first and Willard ranked second. Neither was labeled a pixel-identical catalog photo. This is a functional check with selected examples.
@@ -45,4 +45,4 @@ The HTTP smoke test also covered text search, invalid uploads, concurrent reserv
 
 [Download a sample photograph to upload](web/sample-query.webp) · [Desktop storefront](docs/storefront-live.png) · [Mobile photo search](docs/photo-search-live.png)
 
-[Training notebook, evaluation procedure and pilot results](docs/training.md).
+[Training notebook, evaluation and full-run results](docs/training.md).

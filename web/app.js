@@ -9,6 +9,7 @@
     LAST_Q: 'sightcart:last_q',
     LAST_VIEWED: 'sightcart:last_viewed',
     LAST_VIEWED_TITLE: 'sightcart:last_viewed_title',
+    GRID_MODE: 'sightcart:grid_mode',
   };
 
   const HERO_IMAGE_PATH = '/assets/hero.webp';
@@ -599,6 +600,18 @@
     },
 
     productIndex: new Map(),
+    slugIndex: new Map(),
+    ui: {
+      heroEntered: false,
+      lastCartCount: 0,
+      pendingTransitionSlug: '',
+      transitionClaimed: false,
+      gridMode: storageGet(STORAGE_KEYS.GRID_MODE) || 'large',
+      sortBy: 'featured',
+      homeLimit: 24,
+      quickViewId: '',
+      quickViewQty: 1,
+    },
   };
 
   /* DOM References */
@@ -616,6 +629,11 @@
     toastStack: document.getElementById('toast-stack'),
     livePolite: document.getElementById('live-polite'),
     liveAssertive: document.getElementById('live-assertive'),
+    homeVisualInput: document.getElementById('home-visual-input'),
+    quickDialog: document.getElementById('quick-view-dialog'),
+    quickDialogBody: document.getElementById('quick-view-body'),
+    photoDialog: document.getElementById('photo-search-dialog'),
+    photoDialogBody: document.getElementById('photo-dialog-body'),
   };
 
   function indexProducts(products) {
@@ -624,6 +642,9 @@
       const p = products[i];
       if (p && p.id != null) {
         state.productIndex.set(String(p.id), p);
+      }
+      if (p && p.slug) {
+        state.slugIndex.set(String(p.slug), p);
       }
     }
   }
@@ -713,6 +734,23 @@
     }, 20);
   }
 
+  let supportsDisplayTransition;
+  function canTransitionDisplay() {
+    if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+    if (!window.CSS || typeof window.CSS.supports !== 'function' || !window.CSS.supports('transition-behavior', 'allow-discrete') || !document.body) {
+      supportsDisplayTransition = false;
+      return false;
+    }
+    const probe = document.createElement('div');
+    probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
+    document.body.appendChild(probe);
+    window.getComputedStyle(probe).display;
+    probe.style.display = 'none';
+    supportsDisplayTransition = window.getComputedStyle(probe).display === 'block';
+    probe.remove();
+    return supportsDisplayTransition;
+  }
+
   function showToast(message, options) {
     const opts = options || {};
     const tone = opts.tone || 'info';
@@ -760,9 +798,30 @@
     }
 
     let timer = null;
-    function removeToast() {
+    let closing = false;
+    async function removeToast() {
+      if (closing) return;
+      closing = true;
       if (timer) window.clearTimeout(timer);
-      if (toast.parentNode) toast.parentNode.removeChild(toast);
+      if (!toast.parentNode) return;
+
+      if (canTransitionDisplay()) {
+        toast.hidden = true;
+      } else {
+        toast.setAttribute('data-closing', '');
+      }
+
+      const animations = typeof toast.getAnimations === 'function' ? toast.getAnimations() : [];
+      if (animations.length > 0) {
+        await Promise.race([
+          Promise.allSettled(animations.map(function (a) { return a.finished; })),
+          new Promise(function (r) { window.setTimeout(r, 400); }),
+        ]);
+      }
+
+      if (toast.parentNode) {
+        toast.parentNode.removeChild(toast);
+      }
     }
 
     if (duration > 0) {
@@ -836,6 +895,20 @@
     return true;
   }
 
+  function prefersReducedMotion() {
+    return Boolean(
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    );
+  }
+
+  function clearTransitionClasses() {
+    state.ui.pendingTransitionSlug = '';
+    if (!dom.appRoot) return;
+    dom.appRoot.querySelectorAll('.is-transitioning').forEach(function (el) {
+      el.classList.remove('is-transitioning');
+    });
+  }
+
   function navigate(route, options) {
     const opts = options || {};
     const targetUrl = buildRouteUrl(route);
@@ -847,10 +920,39 @@
       window.history.pushState({ route: route }, '', targetUrl);
     }
 
-    enterRoute(route, {
-      scrollTop: opts.scrollTop !== false,
-      focusMain: opts.focusMain !== false,
-    });
+    const runRoute = function () {
+      enterRoute(route, {
+        scrollTop: opts.scrollTop !== false,
+        focusMain: false,
+      });
+    };
+
+    const shouldFocus = opts.focusMain !== false;
+
+    if (
+      !sameRoute &&
+      typeof document.startViewTransition === 'function' &&
+      !prefersReducedMotion()
+    ) {
+      try {
+        const transition = document.startViewTransition(runRoute);
+        transition.finished.finally(function () {
+          clearTransitionClasses();
+          if (shouldFocus) {
+            focusCurrentViewHeading();
+          }
+        });
+        return;
+      } catch (_err) {
+        // Fallback if view transition fails.
+      }
+    }
+
+    runRoute();
+    clearTransitionClasses();
+    if (shouldFocus) {
+      focusCurrentViewHeading();
+    }
   }
 
   function enterRoute(route, options) {
@@ -1013,10 +1115,16 @@
       state.catalog.abortController.abort();
     }
     const controller = new AbortController();
+    const hasWarmCache =
+      state.catalog.loaded &&
+      state.catalog.q === q &&
+      state.catalog.collection === collection &&
+      state.catalog.products.length > 0;
+
     state.catalog.abortController = controller;
     state.catalog.q = q;
     state.catalog.collection = collection;
-    state.catalog.loading = true;
+    state.catalog.loading = !hasWarmCache;
     state.catalog.error = null;
     render();
 
@@ -1114,14 +1222,19 @@
     }
     const controller = new AbortController();
     state.productDetail.abortController = controller;
+    const cachedProduct = state.slugIndex.get(String(slug)) || null;
     state.productDetail.slug = slug;
-    state.productDetail.product = null;
+    state.productDetail.product = cachedProduct;
     state.productDetail.similar = [];
     state.productDetail.complements = [];
     state.productDetail.activeImageIndex = 0;
     state.productDetail.selectedQty = 1;
-    state.productDetail.loading = true;
+    state.productDetail.loading = !cachedProduct;
     state.productDetail.error = null;
+    if (cachedProduct) {
+      persistViewedProduct(cachedProduct);
+      updateDocumentTitle();
+    }
     render();
 
     try {
@@ -1174,7 +1287,8 @@
       return;
     }
 
-    if (file.type && !file.type.startsWith('image/')) {
+    const extOk = /\.(jpe?g|png|webp|gif|avif)$/i.test(String(file.name || ''));
+    if (file.type && !file.type.startsWith('image/') && !extOk) {
       state.visual.error = 'Please upload an image file (JPEG, PNG, WebP, or GIF).';
       render();
       announce(state.visual.error, true);
@@ -1621,9 +1735,17 @@
 
   function syncHeaderCartBadge() {
     const count = getCartTotalCount();
+    const prev = state.ui.lastCartCount;
+    state.ui.lastCartCount = count;
+
     if (dom.cartCount) {
       dom.cartCount.textContent = String(count);
       dom.cartCount.classList.toggle('has-items', count > 0);
+      if (count > prev && state.cart.loaded) {
+        dom.cartCount.classList.remove('is-bumping');
+        void dom.cartCount.offsetWidth;
+        dom.cartCount.classList.add('is-bumping');
+      }
     }
     if (dom.cartBtn) {
       dom.cartBtn.setAttribute(
@@ -1642,6 +1764,9 @@
       dom.searchInput.value = value;
       if (dom.searchClear) {
         dom.searchClear.hidden = !dom.searchInput.value;
+      }
+      if (dom.searchForm) {
+        dom.searchForm.classList.toggle('has-value', Boolean(dom.searchInput.value));
       }
     }
 
@@ -1747,8 +1872,36 @@
       addLabel = '+ Add (' + inBag + ')';
     }
 
+    let claimTransition = false;
+    if (
+      slug &&
+      state.ui.pendingTransitionSlug === slug &&
+      !state.ui.transitionClaimed
+    ) {
+      claimTransition = true;
+      state.ui.transitionClaimed = true;
+    }
+
     return (
-      '<article class="product-card">' +
+      '<article class="product-card' +
+      (opts.featuredBento ? ' product-card--anchor' : '') +
+      (claimTransition ? ' is-transitioning' : '') +
+      '" data-product-slug="' +
+      escapeHtml(slug) +
+      '">' +
+      '<div class="product-card__quick-actions">' +
+      '<button type="button" class="product-card__quickview" data-action="quick-view" data-product-id="' +
+      escapeHtml(product.id) +
+      '" aria-label="Quick view ' +
+      escapeHtml(product.title || 'product') +
+      '" title="Quick view">' +
+      '<svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M1.75 10S4.75 4.5 10 4.5 18.25 10 18.25 10 15.25 15.5 10 15.5 1.75 10 1.75 10Z"/>' +
+      '<circle cx="10" cy="10" r="2.5"/>' +
+      '</svg>' +
+      '<span>Quick view</span>' +
+      '</button>' +
+      '</div>' +
       '<a class="product-card__main-link" href="' +
       escapeHtml(href) +
       '">' +
@@ -1760,11 +1913,12 @@
           escapeHtml(imgUrl) +
           '" alt="' +
           escapeHtml(product.title || 'Catalog product') +
-          '" loading="lazy" decoding="async" data-fallback-label="' +
+          '" width="480" height="480" loading="lazy" decoding="async" data-fallback-label="' +
           escapeHtml(product.title || 'Product') +
           '">'
         : '<span class="product-card__img-fallback">No image</span>') +
       '</div>' +
+      '<div class="product-card__body">' +
       (product.brand
         ? '<p class="product-card__brand">' + escapeHtml(product.brand) + '</p>'
         : '') +
@@ -1780,6 +1934,7 @@
       (opts.reason
         ? '<p class="product-card__reason">' + escapeHtml(opts.reason) + '</p>'
         : '') +
+      '</div>' +
       '</a>' +
       '<div class="product-card__footer">' +
       '<div class="product-card__pricing">' +
@@ -1793,7 +1948,7 @@
       '</span>' +
       '</div>' +
       '<button type="button" class="btn ' +
-      (inBag > 0 ? 'btn--subtle' : 'btn--outline') +
+      (inBag > 0 ? 'btn--subtle' : 'btn--cobalt-tonal') +
       ' product-card__add" data-action="quick-add" data-product-id="' +
       escapeHtml(product.id) +
       '"' +
@@ -1814,13 +1969,37 @@
       heroProd && heroProd.slug
         ? buildRouteUrl({ view: 'product', slug: heroProd.slug })
         : '';
+    const shouldEnter = !state.ui.heroEntered;
+    if (shouldEnter) {
+      state.ui.heroEntered = true;
+      window.setTimeout(function () {
+        const heroEl = dom.appRoot && dom.appRoot.querySelector('.hero.is-entering');
+        if (heroEl) heroEl.classList.remove('is-entering');
+      }, 1050);
+    }
+
+    const quickPrompts = ['velvet chair', 'brass lamp', 'cognac leather', 'macbook', 'coffee press'];
+    const promptChipsHtml = quickPrompts
+      .map(function (term) {
+        return (
+          '<a class="hero__chip" href="' +
+          escapeHtml(buildRouteUrl({ view: 'catalog', q: term, collection: '' })) +
+          '">' +
+          escapeHtml(term) +
+          '</a>'
+        );
+      })
+      .join('');
 
     return (
-      '<section class="hero" aria-label="Editorial feature">' +
+      '<section class="hero' +
+      (shouldEnter ? ' is-entering' : '') +
+      '" aria-label="Editorial feature">' +
       '<div class="hero__media">' +
       '<img class="hero__img" src="' +
       HERO_IMAGE_PATH +
-      '" alt="Editorial room interior featuring live catalog furniture" fetchpriority="high" decoding="async" data-hero-img="1">' +
+      '" alt="Editorial room interior featuring live catalog furniture" width="1120" height="760" fetchpriority="high" decoding="async" data-hero-img="1">' +
+      '<span class="hero__media-tag">Live scene &middot; Tap pin to inspect</span>' +
       (heroProd && heroHref
         ? '<a class="hero__pin" href="' +
           escapeHtml(heroHref) +
@@ -1846,12 +2025,261 @@
       '</div>' +
       '<div class="hero__panel">' +
       '<h1 class="hero__title">Find it from a photo.</h1>' +
-      '<p class="hero__desc">Upload something you spotted. Browse similar pieces and choose what fits your space.</p>' +
+      '<p class="hero__desc">Upload any room or product shot to retrieve visually matching pieces, refine by material or silhouette, and explore 250 curated objects.</p>' +
       '<div class="hero__actions">' +
-      '<a href="?view=visual" class="btn btn--cobalt">Search by photo</a>' +
-      '<a href="#catalog-section" class="btn btn--outline" data-scroll-target="catalog-section">' +
-      'Explore catalog <span aria-hidden="true">&#8599;</span></a>' +
+      '<button type="button" class="btn btn--cobalt" data-action="home-upload-photo">' +
+      '<svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M2.5 6.5A1.75 1.75 0 0 1 4.25 4.75h1.9l1.15-1.5h5.4l1.15 1.5h1.9A1.75 1.75 0 0 1 17.5 6.5v8.25a1.75 1.75 0 0 1-1.75 1.75H4.25a1.75 1.75 0 0 1-1.75-1.75V6.5Z"/>' +
+      '<circle cx="10" cy="10.5" r="3"/>' +
+      '</svg>' +
+      '<span>Upload a photo</span>' +
+      '</button>' +
+      '<a href="?view=visual" class="btn btn--outline">Photo studio</a>' +
+      '<a href="#catalog-section" class="btn btn--ghost-ink" data-scroll-target="catalog-section">' +
+      'Browse all <span aria-hidden="true">&#8595;</span></a>' +
       '</div>' +
+      '<div class="hero__prompts" aria-label="Popular searches">' +
+      '<span class="hero__prompts-label">Try:</span>' +
+      promptChipsHtml +
+      '</div>' +
+      '<div class="hero__trust" aria-label="Storefront capabilities">' +
+      '<span class="hero__trust-item"><strong>250</strong> live objects</span>' +
+      '<span aria-hidden="true">&middot;</span>' +
+      '<span class="hero__trust-item"><strong>13</strong> departments</span>' +
+      '<span aria-hidden="true">&middot;</span>' +
+      '<span class="hero__trust-item">SigLIP-2 + LambdaRank</span>' +
+      '</div>' +
+      '</div>' +
+      '</section>'
+    );
+  }
+
+  function pickRepresentativeForCollection(products, colId, preferredIds) {
+    if (!Array.isArray(products) || !products.length) return null;
+    if (Array.isArray(preferredIds)) {
+      for (let i = 0; i < preferredIds.length; i += 1) {
+        const found = state.productIndex.get(String(preferredIds[i]));
+        if (found && found.image) return found;
+      }
+    }
+    for (let i = 0; i < products.length; i += 1) {
+      const p = products[i];
+      if (String(p.collection) === String(colId) && p.image && Number(p.stock) > 0) {
+        return p;
+      }
+    }
+    return null;
+  }
+
+  function renderHomeDepartmentsShowcase(products) {
+    if (!Array.isArray(products) || products.length === 0) return '';
+
+    const curatedDepts = [
+      { id: 'home', title: 'Home & Living', sub: 'Accent chairs, sofas & statement tables', ids: [1000, 12, 11] },
+      { id: 'workspace', title: 'Workspace & Lighting', sub: 'Brass lamps, studio seating & desk gear', ids: [1032, 1033, 14] },
+      { id: 'style', title: 'Style & Carry', sub: 'Leather bags, watches & travel cases', ids: [1059, 93, 1061] },
+      { id: 'kitchen', title: 'Kitchen & Dining', sub: 'Coffee presses, serveware & culinary tools', ids: [1046, 1047, 48] },
+      { id: 'computers', title: 'Tech & Computing', sub: 'Laptops, tablets & smart studio hardware', ids: [78, 159, 99] },
+      { id: 'beauty', title: 'Beauty & Fragrance', sub: 'Signature scents, skincare & essentials', ids: [7, 8, 6] },
+    ];
+
+    const countMap = new Map();
+    for (let i = 0; i < state.collections.length; i += 1) {
+      countMap.set(String(state.collections[i].id), Number(state.collections[i].count) || 0);
+    }
+
+    const cardsHtml = curatedDepts
+      .map(function (dept) {
+        const rep = pickRepresentativeForCollection(products, dept.id, dept.ids);
+        if (!rep) return '';
+        const imgUrl = safeUrl(rep.image, false);
+        const cnt = countMap.get(dept.id) || '';
+        const href = buildRouteUrl({ view: 'catalog', q: '', collection: dept.id });
+        return (
+          '<a class="dept-card" href="' +
+          escapeHtml(href) +
+          '">' +
+          '<div class="dept-card__media">' +
+          (imgUrl
+            ? '<img class="dept-card__img" src="' +
+              escapeHtml(imgUrl) +
+              '" alt="' +
+              escapeHtml(dept.title) +
+              '" width="360" height="360" loading="lazy" decoding="async">'
+            : '') +
+          '</div>' +
+          '<div class="dept-card__body">' +
+          '<div class="dept-card__top">' +
+          '<h3 class="dept-card__title">' +
+          escapeHtml(dept.title) +
+          '</h3>' +
+          (cnt ? '<span class="dept-card__count">' + escapeHtml(cnt) + '</span>' : '') +
+          '</div>' +
+          '<p class="dept-card__sub">' +
+          escapeHtml(dept.sub) +
+          '</p>' +
+          '<span class="dept-card__cta">Explore department <span aria-hidden="true">&rarr;</span></span>' +
+          '</div>' +
+          '</a>'
+        );
+      })
+      .filter(Boolean)
+      .join('');
+
+    if (!cardsHtml) return '';
+
+    return (
+      '<section class="home-section" aria-labelledby="depts-heading">' +
+      '<div class="section-header">' +
+      '<div class="section-header__left">' +
+      '<div>' +
+      '<p class="section-eyebrow">Curated Spaces</p>' +
+      '<h2 class="section-title" id="depts-heading">Shop by department</h2>' +
+      '</div>' +
+      '</div>' +
+      '<div class="section-header__right">' +
+      '<a href="#catalog-section" class="text-link" data-scroll-target="catalog-section">All 13 departments <span aria-hidden="true">&#8595;</span></a>' +
+      '</div>' +
+      '</div>' +
+      '<div class="dept-grid">' +
+      cardsHtml +
+      '</div>' +
+      '</section>'
+    );
+  }
+
+  function renderHomeSpotlightBento(products) {
+    if (!Array.isArray(products) || products.length < 5) return '';
+
+    const preferredSpotlightIds = [1000, 1032, 1002, 14, 1033, 12, 78, 93];
+    const picked = [];
+    const seen = new Set();
+
+    for (let i = 0; i < preferredSpotlightIds.length && picked.length < 5; i += 1) {
+      const p = state.productIndex.get(String(preferredSpotlightIds[i]));
+      if (p && Number(p.stock) > 0 && !seen.has(String(p.id))) {
+        seen.add(String(p.id));
+        picked.push(p);
+      }
+    }
+
+    for (let i = 0; i < products.length && picked.length < 5; i += 1) {
+      const p = products[i];
+      if (p && Number(p.stock) > 0 && p.brand && !seen.has(String(p.id))) {
+        seen.add(String(p.id));
+        picked.push(p);
+      }
+    }
+
+    if (picked.length < 5) return '';
+
+    const anchor = picked[0];
+    const rest = picked.slice(1, 5);
+
+    return (
+      '<section class="home-section" aria-labelledby="spotlight-heading">' +
+      '<div class="section-header">' +
+      '<div class="section-header__left">' +
+      '<div>' +
+      '<p class="section-eyebrow">Architectural Edit</p>' +
+      '<h2 class="section-title" id="spotlight-heading">Studio spotlight</h2>' +
+      '</div>' +
+      '</div>' +
+      '<div class="section-header__right">' +
+      '<a href="' +
+      escapeHtml(buildRouteUrl({ view: 'catalog', q: '', collection: 'home' })) +
+      '" class="text-link">View Home &amp; Living <span aria-hidden="true">&rarr;</span></a>' +
+      '</div>' +
+      '</div>' +
+      '<div class="bento-spotlight">' +
+      '<div class="bento-spotlight__anchor">' +
+      renderProductCard(anchor, { featuredBento: true, badgeLabel: 'Editor’s pick' }) +
+      '</div>' +
+      '<div class="bento-spotlight__grid">' +
+      rest
+        .map(function (p) {
+          return renderProductCard(p);
+        })
+        .join('') +
+      '</div>' +
+      '</div>' +
+      '</section>'
+    );
+  }
+
+  function renderHomeVisualDemoBand() {
+    const demoIds = [
+      { id: 1001, badge: 'Exact scene match' },
+      { id: 1000, badge: 'Visual similarity' },
+      { id: 1002, badge: 'Visual similarity' },
+    ];
+    const matches = [];
+    for (let i = 0; i < demoIds.length; i += 1) {
+      const p = state.productIndex.get(String(demoIds[i].id));
+      if (p) {
+        matches.push({ product: p, badge: demoIds[i].badge });
+      }
+    }
+
+    const matchesHtml = matches
+      .map(function (entry) {
+        const p = entry.product;
+        const href = p.slug ? buildRouteUrl({ view: 'product', slug: p.slug }) : '#';
+        const imgUrl = safeUrl(p.image, false);
+        return (
+          '<a class="visual-showcase__match" href="' +
+          escapeHtml(href) +
+          '">' +
+          '<div class="visual-showcase__match-media">' +
+          (imgUrl
+            ? '<img src="' +
+              escapeHtml(imgUrl) +
+              '" alt="' +
+              escapeHtml(p.title) +
+              '" width="220" height="220" loading="lazy" decoding="async">'
+            : '') +
+          '</div>' +
+          '<div class="visual-showcase__match-info">' +
+          '<span class="visual-showcase__match-badge">' +
+          escapeHtml(entry.badge) +
+          '</span>' +
+          '<h3 class="visual-showcase__match-title">' +
+          escapeHtml(p.title) +
+          '</h3>' +
+          '<span class="visual-showcase__match-price">' +
+          escapeHtml(formatUsd(p.price_cents)) +
+          ' <span aria-hidden="true">&#8599;</span></span>' +
+          '</div>' +
+          '</a>'
+        );
+      })
+      .join('');
+
+    return (
+      '<section class="visual-showcase" aria-labelledby="visual-demo-heading">' +
+      '<div class="visual-showcase__intro">' +
+      '<p class="visual-showcase__eyebrow">SigLIP-2 Visual Retrieval + RRF</p>' +
+      '<h2 class="visual-showcase__title" id="visual-demo-heading">See how a room photograph resolves into live catalog objects.</h2>' +
+      '<p class="visual-showcase__desc">Sightcart encodes your uploaded photograph into visual vectors, identifies exact or similar silhouettes, and lets you steer results with words like “navy velvet” or “armless”.</p>' +
+      '<div class="visual-showcase__steps" aria-label="Visual retrieval pipeline">' +
+      '<span class="visual-showcase__step"><strong>01</strong> Upload room shot</span>' +
+      '<span class="visual-showcase__step"><strong>02</strong> Vector match</span>' +
+      '<span class="visual-showcase__step"><strong>03</strong> Text rerank</span>' +
+      '</div>' +
+      '<div class="visual-showcase__actions">' +
+      '<button type="button" class="btn btn--cobalt" data-action="home-demo-sample">Try live with sample photo &rarr;</button>' +
+      '<button type="button" class="btn btn--ghost-light" data-action="home-upload-photo">Upload your own photo</button>' +
+      '</div>' +
+      '</div>' +
+      '<div class="visual-showcase__stage">' +
+      '<div class="visual-showcase__query">' +
+      '<div class="visual-showcase__query-frame">' +
+      '<img src="/assets/sample-query.webp" alt="Sample room photograph crop showing a cognac leather armchair" width="520" height="280" loading="lazy" decoding="async">' +
+      '<span class="visual-showcase__reticle" aria-hidden="true"></span>' +
+      '<span class="visual-showcase__query-tag">Input query &middot; sample-query.webp</span>' +
+      '</div>' +
+      '</div>' +
+      (matchesHtml ? '<div class="visual-showcase__results">' + matchesHtml + '</div>' : '') +
       '</div>' +
       '</section>'
     );
@@ -1974,17 +2402,145 @@
     return html;
   }
 
+  function getSortedCatalogProducts(products, isHome) {
+    if (!Array.isArray(products)) return [];
+    const list = products.slice();
+    const sortBy = state.ui.sortBy || 'featured';
+
+    if (sortBy === 'price-asc') {
+      list.sort(function (a, b) {
+        return (Number(a.price_cents) || 0) - (Number(b.price_cents) || 0);
+      });
+      return list;
+    }
+
+    if (sortBy === 'price-desc') {
+      list.sort(function (a, b) {
+        return (Number(b.price_cents) || 0) - (Number(a.price_cents) || 0);
+      });
+      return list;
+    }
+
+    if (sortBy === 'stock-desc') {
+      list.sort(function (a, b) {
+        return (Number(b.stock) || 0) - (Number(a.stock) || 0);
+      });
+      return list;
+    }
+
+    // On unfiltered Home, surface curated living, workspace, tech & style objects first
+    if (isHome) {
+      const priorityCols = {
+        home: 1,
+        workspace: 2,
+        computers: 3,
+        style: 4,
+        audio: 5,
+        tablets: 6,
+        phones: 7,
+        kitchen: 8,
+        beauty: 9,
+        accessories: 10,
+        sports: 11,
+        pets: 12,
+        pantry: 13,
+      };
+      list.sort(function (a, b) {
+        const aStock = Number(a.stock) > 0 ? 0 : 1;
+        const bStock = Number(b.stock) > 0 ? 0 : 1;
+        if (aStock !== bStock) return aStock - bStock;
+        const aBrand = a.brand ? 0 : 1;
+        const bBrand = b.brand ? 0 : 1;
+        if (aBrand !== bBrand) return aBrand - bBrand;
+        const aRank = priorityCols[a.collection] || 99;
+        const bRank = priorityCols[b.collection] || 99;
+        if (aRank !== bRank) return aRank - bRank;
+        return 0;
+      });
+    }
+
+    return list;
+  }
+
+  function renderCatalogToolbar(shownCount, totalCount) {
+    const mode = state.ui.gridMode || 'large';
+    const sortBy = state.ui.sortBy || 'featured';
+
+    return (
+      '<div class="catalog-toolbar" role="region" aria-label="Display and sort controls">' +
+      '<p class="catalog-toolbar__summary">' +
+      'Showing <strong>' +
+      escapeHtml(shownCount) +
+      '</strong> of <strong>' +
+      escapeHtml(totalCount) +
+      '</strong> objects' +
+      '</p>' +
+      '<div class="catalog-toolbar__controls">' +
+      '<label class="toolbar-sort">' +
+      '<span class="toolbar-sort__label">Sort</span>' +
+      '<select class="toolbar-sort__select" id="catalog-sort-select" aria-label="Sort catalog objects">' +
+      '<option value="featured"' + (sortBy === 'featured' ? ' selected' : '') + '>Featured</option>' +
+      '<option value="price-asc"' + (sortBy === 'price-asc' ? ' selected' : '') + '>Price: Low to High</option>' +
+      '<option value="price-desc"' + (sortBy === 'price-desc' ? ' selected' : '') + '>Price: High to Low</option>' +
+      '<option value="stock-desc"' + (sortBy === 'stock-desc' ? ' selected' : '') + '>Most in Stock</option>' +
+      '</select>' +
+      '</label>' +
+      '<div class="view-switcher" role="group" aria-label="Product card size">' +
+      '<button type="button" class="view-switcher__btn' +
+      (mode === 'large' ? ' is-active' : '') +
+      '" data-action="set-grid-mode" data-mode="large" aria-pressed="' +
+      (mode === 'large' ? 'true' : 'false') +
+      '" title="Large gallery photos (3 per row)">' +
+      '<svg viewBox="0 0 18 18" width="15" height="15" fill="currentColor" aria-hidden="true"><rect x="1.5" y="2.5" width="4.2" height="13" rx="1"/><rect x="6.9" y="2.5" width="4.2" height="13" rx="1"/><rect x="12.3" y="2.5" width="4.2" height="13" rx="1"/></svg>' +
+      '<span>Large</span>' +
+      '</button>' +
+      '<button type="button" class="view-switcher__btn' +
+      (mode === 'grid' ? ' is-active' : '') +
+      '" data-action="set-grid-mode" data-mode="grid" aria-pressed="' +
+      (mode === 'grid' ? 'true' : 'false') +
+      '" title="Standard grid (4 per row)">' +
+      '<svg viewBox="0 0 18 18" width="15" height="15" fill="currentColor" aria-hidden="true"><rect x="1.5" y="2" width="6.5" height="6.2" rx="1"/><rect x="10" y="2" width="6.5" height="6.2" rx="1"/><rect x="1.5" y="9.8" width="6.5" height="6.2" rx="1"/><rect x="10" y="9.8" width="6.5" height="6.2" rx="1"/></svg>' +
+      '<span>Grid</span>' +
+      '</button>' +
+      '<button type="button" class="view-switcher__btn' +
+      (mode === 'list' ? ' is-active' : '') +
+      '" data-action="set-grid-mode" data-mode="list" aria-pressed="' +
+      (mode === 'list' ? 'true' : 'false') +
+      '" title="Detailed editorial cards (2 per row)">' +
+      '<svg viewBox="0 0 18 18" width="15" height="15" fill="currentColor" aria-hidden="true"><rect x="1.5" y="2.5" width="5.5" height="5.5" rx="1"/><rect x="8.5" y="3.2" width="8" height="1.8" rx="0.8"/><rect x="8.5" y="6" width="5.5" height="1.5" rx="0.7"/><rect x="1.5" y="10" width="5.5" height="5.5" rx="1"/><rect x="8.5" y="10.7" width="8" height="1.8" rx="0.8"/><rect x="8.5" y="13.5" width="5.5" height="1.5" rx="0.7"/></svg>' +
+      '<span>Detailed</span>' +
+      '</button>' +
+      '</div>' +
+      '</div>' +
+      '</div>'
+    );
+  }
+
   function renderCatalogView() {
     const q = state.route.q || '';
     const collection = state.route.collection || '';
     const isHome = !q && !collection;
     const isSearch = Boolean(q);
     const cat = state.catalog;
+    const mode = state.ui.gridMode || 'large';
+    const gridClass =
+      mode === 'list'
+        ? 'product-grid product-grid--detailed'
+        : mode === 'grid'
+          ? 'product-grid product-grid--four'
+          : 'product-grid product-grid--large';
 
     const parts = [];
 
     if (isHome) {
       parts.push(renderEditorialHero());
+      if (!cat.loading && cat.products.length > 0) {
+        const deptsHtml = renderHomeDepartmentsShowcase(cat.products);
+        if (deptsHtml) parts.push(deptsHtml);
+        const spotlightHtml = renderHomeSpotlightBento(cat.products);
+        if (spotlightHtml) parts.push(spotlightHtml);
+        parts.push(renderHomeVisualDemoBand());
+      }
     } else if (isSearch) {
       parts.push(
         '<section class="results-header">' +
@@ -2015,6 +2571,35 @@
           '</div>' +
           '</section>'
       );
+    } else if (collection) {
+      parts.push(
+        '<section class="results-header">' +
+          '<div>' +
+          '<nav class="breadcrumb" aria-label="Breadcrumb">' +
+          '<a href="' +
+          escapeHtml(buildRouteUrl({ view: 'catalog', q: '', collection: '' })) +
+          '">Home</a>' +
+          '<span class="breadcrumb__sep" aria-hidden="true">/</span>' +
+          '<span class="breadcrumb__current">' +
+          escapeHtml(getCollectionLabel(collection)) +
+          '</span>' +
+          '</nav>' +
+          '<h1 class="editorial-title">' +
+          escapeHtml(getCollectionLabel(collection)) +
+          '<span class="accent-dot">.</span></h1>' +
+          '</div>' +
+          '<div class="section-header__right">' +
+          '<a href="' +
+          escapeHtml(buildRouteUrl({ view: 'catalog', q: '', collection: '' })) +
+          '" class="btn btn--outline btn--sm">&larr; All departments</a>' +
+          '<a href="?view=visual&amp;collection=' +
+          encodeURIComponent(collection) +
+          '" class="btn btn--cobalt btn--sm">Photo search in ' +
+          escapeHtml(getCollectionLabel(collection)) +
+          '</a>' +
+          '</div>' +
+          '</section>'
+      );
     }
 
     if (isHome) {
@@ -2029,12 +2614,12 @@
         ? getCollectionLabel(collection)
         : 'Matching objects'
       : collection
-        ? getCollectionLabel(collection)
-        : 'Catalog';
+        ? 'Department catalog'
+        : 'All catalog objects';
 
     let catalogBody = '';
     if (cat.loading) {
-      catalogBody = renderSkeletonGrid(8);
+      catalogBody = renderSkeletonGrid(6);
     } else if (cat.error) {
       catalogBody =
         '<div class="alert alert--error" role="alert">' +
@@ -2066,23 +2651,53 @@
         '</div>' +
         '</div>';
     } else {
+      const sorted = getSortedCatalogProducts(cat.products, isHome);
+      const limit = isHome ? Math.max(24, state.ui.homeLimit || 24) : sorted.length;
+      const visible = sorted.slice(0, limit);
+      const remaining = Math.max(0, sorted.length - visible.length);
+
       catalogBody =
-        '<div class="product-grid">' +
-        cat.products
+        renderCatalogToolbar(visible.length, sorted.length) +
+        '<div class="' +
+        gridClass +
+        '">' +
+        visible
           .map(function (p) {
             return renderProductCard(p);
           })
           .join('') +
-        '</div>';
+        '</div>' +
+        (remaining > 0
+          ? '<div class="catalog-more">' +
+            '<p class="catalog-more__status">Viewing ' +
+            escapeHtml(visible.length) +
+            ' of ' +
+            escapeHtml(sorted.length) +
+            ' catalog objects</p>' +
+            '<div class="catalog-more__actions">' +
+            '<button type="button" class="btn btn--navy" data-action="catalog-load-more">Show ' +
+            escapeHtml(Math.min(24, remaining)) +
+            ' more objects</button>' +
+            (remaining > 24
+              ? '<button type="button" class="btn btn--outline" data-action="catalog-show-all">Show all ' +
+                escapeHtml(sorted.length) +
+                '</button>'
+              : '') +
+            '</div>' +
+            '</div>'
+          : '');
     }
 
     parts.push(
-      '<section id="catalog-section" aria-labelledby="catalog-heading">' +
+      '<section id="catalog-section" class="home-section" aria-labelledby="catalog-heading">' +
         '<div class="section-header">' +
         '<div class="section-header__left">' +
+        '<div>' +
+        (isHome ? '<p class="section-eyebrow">Complete Index</p>' : '') +
         '<h2 class="section-title" id="catalog-heading">' +
         escapeHtml(sectionHeading) +
         '</h2>' +
+        '</div>' +
         '</div>' +
         '<div class="section-header__right">' +
         (!cat.loading && !cat.error
@@ -2131,12 +2746,15 @@
         '<p class="dropzone__hint">Choose a JPEG, PNG, or WebP photograph, drag and drop it here, or paste from your clipboard. You can refine the visual matches with words afterwards.</p>' +
         '<div class="dropzone__actions">' +
         '<button type="button" class="btn btn--cobalt" data-action="visual-pick">Choose photo</button>' +
+        '<button type="button" class="btn btn--subtle" data-action="visual-sample">Try sample room photo</button>' +
         '<a href="' +
         escapeHtml(buildRouteUrl({ view: 'catalog', q: '', collection: '' })) +
         '" class="btn btn--outline">Back to catalog</a>' +
         '</div>' +
         '</div>'
-      : '<div class="visual-ref-card" id="visual-dropzone">' +
+      : '<div class="visual-ref-card' +
+        (v.loading ? ' is-scanning' : '') +
+        '" id="visual-dropzone">' +
         '<div class="visual-ref-card__media">' +
         '<img class="visual-ref-card__img" src="' +
         escapeHtml(safeUrl(v.previewUrl, true)) +
@@ -3278,6 +3896,7 @@
 
   function render() {
     if (!dom.appRoot) return;
+    state.ui.transitionClaimed = false;
     let html = '';
     const v = state.route.view;
 
@@ -3299,9 +3918,311 @@
 
     dom.appRoot.innerHTML = html;
     bindViewSpecificInputs();
+    if (dom.quickDialog && dom.quickDialog.open && state.ui.quickViewId) {
+      renderQuickViewDialog();
+    }
+  }
+
+  function renderQuickViewDialog() {
+    if (!dom.quickDialog || !dom.quickDialogBody) return;
+    const product = findProductById(state.ui.quickViewId);
+    if (!product) return;
+
+    const imgUrl = safeUrl(
+      product.image || (Array.isArray(product.images) ? product.images[0] : ''),
+      false
+    );
+    const stock = getStockInfo(product.stock);
+    const inBag = getCartQuantityForProduct(product.id);
+    const remaining = Math.max(0, stock.count - inBag);
+    const qty = Math.max(1, Math.min(state.ui.quickViewQty || 1, Math.max(1, remaining)));
+    state.ui.quickViewQty = qty;
+    const isPending = state.cart.pendingIds.has(String(product.id));
+    const pdpHref = product.slug ? buildRouteUrl({ view: 'product', slug: product.slug }) : '#';
+    const colLabel = product.collection ? getCollectionLabel(product.collection) : '';
+
+    dom.quickDialogBody.innerHTML =
+      '<button type="button" class="quick-dialog__close" data-action="quick-view-close" aria-label="Close quick view">&times;</button>' +
+      '<div class="quick-dialog__grid">' +
+      '<div class="quick-dialog__media">' +
+      (imgUrl
+        ? '<img class="quick-dialog__img" src="' +
+          escapeHtml(imgUrl) +
+          '" alt="' +
+          escapeHtml(product.title || 'Catalog product') +
+          '" width="560" height="560" decoding="async">'
+        : '<span class="product-card__img-fallback">No image</span>') +
+      '</div>' +
+      '<div class="quick-dialog__panel">' +
+      '<div class="pdp-overline">' +
+      (product.brand ? '<span class="pdp-brand">' + escapeHtml(product.brand) + '</span>' : '') +
+      (colLabel ? '<span class="badge">' + escapeHtml(colLabel) + '</span>' : '') +
+      (product.kind ? '<span class="badge">' + escapeHtml(product.kind) + '</span>' : '') +
+      '</div>' +
+      '<h2 class="quick-dialog__title" id="quick-view-title">' +
+      escapeHtml(product.title || 'Catalog object') +
+      '</h2>' +
+      '<div class="pdp-price-block">' +
+      '<span class="pdp-price">' +
+      escapeHtml(formatUsd(product.price_cents)) +
+      '</span>' +
+      '<span class="badge badge--' +
+      stock.tone +
+      '"><span class="badge__dot" aria-hidden="true"></span>' +
+      escapeHtml(stock.label) +
+      '</span>' +
+      '</div>' +
+      (product.description
+        ? '<p class="pdp-desc">' + escapeHtml(product.description) + '</p>'
+        : '') +
+      '<div class="pdp-buy-controls">' +
+      '<div class="stepper" role="group" aria-label="Quantity to add">' +
+      '<button type="button" class="stepper__btn" data-action="qv-qty-dec" aria-label="Decrease quantity"' +
+      (!stock.available || remaining === 0 || qty <= 1 ? ' disabled' : '') +
+      '>&minus;</button>' +
+      '<span class="stepper__value">' +
+      (stock.available && remaining > 0 ? qty : 0) +
+      '</span>' +
+      '<button type="button" class="stepper__btn" data-action="qv-qty-inc" aria-label="Increase quantity"' +
+      (!stock.available || remaining === 0 || qty >= remaining ? ' disabled' : '') +
+      '>+</button>' +
+      '</div>' +
+      '<button type="button" class="btn btn--cobalt" data-action="qv-add-to-bag"' +
+      (!stock.available || remaining === 0 || isPending ? ' disabled' : '') +
+      '>' +
+      (!stock.available
+        ? 'Out of stock'
+        : remaining === 0
+          ? 'Max stock in bag (' + inBag + ')'
+          : isPending
+            ? 'Updating…'
+            : 'Add to bag — ' + escapeHtml(formatUsd((Number(product.price_cents) || 0) * qty))) +
+      '</button>' +
+      '</div>' +
+      (inBag > 0
+        ? '<div class="pdp-in-bag">' +
+          '<span><strong>' +
+          escapeHtml(pluralize(inBag, 'unit', 'units')) +
+          '</strong> in your bag.</span>' +
+          '<a href="?view=cart" class="text-link">Open bag &rarr;</a>' +
+          '</div>'
+        : '') +
+      '<div class="quick-dialog__footer">' +
+      '<a href="' +
+      escapeHtml(pdpHref) +
+      '" class="btn btn--outline btn--sm">Full product details &amp; similar items &rarr;</a>' +
+      '</div>' +
+      '</div>' +
+      '</div>';
+  }
+
+  function openQuickView(productId) {
+    if (!dom.quickDialog) return;
+    const product = findProductById(productId);
+    if (!product) return;
+    state.ui.quickViewId = String(product.id);
+    state.ui.quickViewQty = 1;
+    renderQuickViewDialog();
+    persistViewedProduct(product);
+    if (!dom.quickDialog.open && typeof dom.quickDialog.showModal === 'function') {
+      dom.quickDialog.showModal();
+    }
+  }
+
+  function closeQuickView() {
+    if (dom.quickDialog && dom.quickDialog.open) {
+      dom.quickDialog.close();
+    }
+    state.ui.quickViewId = '';
+  }
+
+  // Fallback for browsers without <dialog closedby="any"> support (modern-web-guidance: light-dismiss-a-dialog)
+  if (dom.quickDialog && !('closedBy' in window.HTMLDialogElement.prototype)) {
+    dom.quickDialog.addEventListener('click', function (ev) {
+      if (ev.target !== dom.quickDialog) return;
+      const rect = dom.quickDialog.getBoundingClientRect();
+      const inside =
+        rect.top <= ev.clientY &&
+        ev.clientY <= rect.top + rect.height &&
+        rect.left <= ev.clientX &&
+        ev.clientX <= rect.left + rect.width;
+      if (!inside) {
+        dom.quickDialog.close();
+      }
+    });
+  }
+
+  function renderPhotoSearchModal(prefill) {
+    if (!dom.photoDialogBody) return;
+    const initQ = prefill && prefill.q != null ? prefill.q : state.visual.q || '';
+    const initCol =
+      prefill && prefill.collection != null ? prefill.collection : state.visual.collection || '';
+
+    let colOptions = '<option value="">All collections</option>';
+    for (let i = 0; i < state.collections.length; i += 1) {
+      const col = state.collections[i];
+      const selected = String(initCol) === String(col.id) ? ' selected' : '';
+      colOptions +=
+        '<option value="' +
+        escapeHtml(col.id) +
+        '"' +
+        selected +
+        '>' +
+        escapeHtml(col.label || humanizeToken(col.id)) +
+        (col.count != null ? ' (' + escapeHtml(col.count) + ')' : '') +
+        '</option>';
+    }
+
+    dom.photoDialogBody.innerHTML =
+      '<button type="button" class="quick-dialog__close" data-action="photo-modal-close" aria-label="Close photo search">&times;</button>' +
+      '<div class="photo-dialog__header">' +
+      '<h2 class="photo-dialog__title" id="photo-dialog-title">Search by photo<span class="accent-dot">.</span></h2>' +
+      '<p class="photo-dialog__sub">Upload, drag &amp; drop, or paste any room or product photo to jump straight to live visual matches.</p>' +
+      '</div>' +
+      '<input id="photo-modal-file-input" type="file" accept="image/*" hidden>' +
+      '<div class="dropzone photo-dialog__dropzone" id="photo-modal-dropzone">' +
+      '<div class="dropzone__icon" aria-hidden="true">' +
+      '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M3 8a2 2 0 0 1 2-2h2.2l1.4-2h6.8l1.4 2H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8Z"/>' +
+      '<circle cx="12" cy="13" r="3.5"/>' +
+      '</svg>' +
+      '</div>' +
+      '<h3 class="dropzone__title">Drop a photo here or browse</h3>' +
+      '<p class="dropzone__hint">JPEG, PNG, or WebP &middot; Paste from clipboard with Ctrl+V</p>' +
+      '<div class="dropzone__actions">' +
+      '<button type="button" class="btn btn--cobalt" data-action="photo-modal-pick">Choose photo</button>' +
+      '<button type="button" class="btn btn--subtle" data-action="photo-modal-sample">Try sample room photo</button>' +
+      '</div>' +
+      '</div>' +
+      '<div class="photo-dialog__refine">' +
+      '<div class="field">' +
+      '<label class="field__label" for="photo-modal-q">Refine with words (optional)</label>' +
+      '<input id="photo-modal-q" class="field__input" type="search" value="' +
+      escapeHtml(initQ) +
+      '" placeholder="e.g. navy velvet, cognac leather, brass lamp…" autocomplete="off">' +
+      '</div>' +
+      '<div class="field">' +
+      '<label class="field__label" for="photo-modal-collection">Collection</label>' +
+      '<select id="photo-modal-collection" class="field__select">' +
+      colOptions +
+      '</select>' +
+      '</div>' +
+      '</div>';
+
+    const fileInput = document.getElementById('photo-modal-file-input');
+    if (fileInput) {
+      fileInput.addEventListener('change', function () {
+        if (fileInput.files && fileInput.files[0]) {
+          const picked = fileInput.files[0];
+          fileInput.value = '';
+          submitPhotoFromModal(picked);
+        }
+      });
+    }
+
+    const dropzone = document.getElementById('photo-modal-dropzone');
+    if (dropzone) {
+      ['dragenter', 'dragover'].forEach(function (evtName) {
+        dropzone.addEventListener(evtName, function (ev) {
+          ev.preventDefault();
+          dropzone.classList.add('is-dragover');
+        });
+      });
+
+      ['dragleave', 'drop'].forEach(function (evtName) {
+        dropzone.addEventListener(evtName, function (ev) {
+          ev.preventDefault();
+          dropzone.classList.remove('is-dragover');
+        });
+      });
+
+      dropzone.addEventListener('drop', function (ev) {
+        const files = ev.dataTransfer && ev.dataTransfer.files;
+        if (files && files[0]) {
+          submitPhotoFromModal(files[0]);
+        }
+      });
+    }
+  }
+
+  function openPhotoSearchModal(prefill) {
+    if (!dom.photoDialog) {
+      navigate({
+        view: 'visual',
+        q: (prefill && prefill.q) || '',
+        collection: (prefill && prefill.collection) || '',
+      });
+      return;
+    }
+    ensureCollectionsLoaded();
+    renderPhotoSearchModal(prefill || {});
+    if (!dom.photoDialog.open && typeof dom.photoDialog.showModal === 'function') {
+      dom.photoDialog.showModal();
+    }
+  }
+
+  function closePhotoSearchModal() {
+    if (dom.photoDialog && dom.photoDialog.open) {
+      dom.photoDialog.close();
+    }
+  }
+
+  function readPhotoModalFilters() {
+    const qEl = document.getElementById('photo-modal-q');
+    const colEl = document.getElementById('photo-modal-collection');
+    return {
+      q: qEl ? qEl.value.trim() : '',
+      collection: colEl ? colEl.value.trim() : '',
+    };
+  }
+
+  function submitPhotoFromModal(file) {
+    if (!file) return;
+    const filters = readPhotoModalFilters();
+    state.visual.q = filters.q;
+    state.visual.collection = filters.collection;
+    closePhotoSearchModal();
+    navigate({ view: 'visual', q: filters.q, collection: filters.collection });
+    setVisualFile(file);
+  }
+
+  if (dom.photoDialog && !('closedBy' in window.HTMLDialogElement.prototype)) {
+    dom.photoDialog.addEventListener('click', function (ev) {
+      if (ev.target !== dom.photoDialog) return;
+      const rect = dom.photoDialog.getBoundingClientRect();
+      const inside =
+        rect.top <= ev.clientY &&
+        ev.clientY <= rect.top + rect.height &&
+        rect.left <= ev.clientX &&
+        ev.clientX <= rect.left + rect.width;
+      if (!inside) {
+        dom.photoDialog.close();
+      }
+    });
+  }
+
+  if (dom.homeVisualInput) {
+    dom.homeVisualInput.addEventListener('change', function () {
+      if (dom.homeVisualInput.files && dom.homeVisualInput.files[0]) {
+        const picked = dom.homeVisualInput.files[0];
+        dom.homeVisualInput.value = '';
+        navigate({ view: 'visual', q: '', collection: '' });
+        setVisualFile(picked);
+      }
+    });
   }
 
   function bindViewSpecificInputs() {
+    if (state.route.view === 'catalog') {
+      const sortSelect = document.getElementById('catalog-sort-select');
+      if (sortSelect) {
+        sortSelect.addEventListener('change', function () {
+          state.ui.sortBy = sortSelect.value || 'featured';
+          render();
+        });
+      }
+    }
+
     if (state.route.view === 'visual') {
       const fileInput = document.getElementById('visual-file-input');
       if (fileInput) {
@@ -3371,11 +4292,31 @@
      9. Global Event Delegation & Initialization
      ======================================================================== */
 
+  async function loadSampleVisualPhoto() {
+    try {
+      const res = await window.fetch('/assets/sample-query.webp');
+      if (!res.ok) {
+        throw new Error('Could not load sample photograph.');
+      }
+      const blob = await res.blob();
+      const mime = blob.type && blob.type.startsWith('image/') ? blob.type : 'image/webp';
+      const sampleFile = new File([blob], 'sample-query.webp', {
+        type: mime,
+      });
+      setVisualFile(sampleFile);
+    } catch (err) {
+      showToast((err && err.message) || 'Could not load sample photo.', { tone: 'error' });
+    }
+  }
+
   // Header search form
   if (dom.searchInput) {
     dom.searchInput.addEventListener('input', function () {
       if (dom.searchClear) {
         dom.searchClear.hidden = !dom.searchInput.value;
+      }
+      if (dom.searchForm) {
+        dom.searchForm.classList.toggle('has-value', Boolean(dom.searchInput.value));
       }
     });
   }
@@ -3385,6 +4326,9 @@
       if (!dom.searchInput) return;
       dom.searchInput.value = '';
       dom.searchClear.hidden = true;
+      if (dom.searchForm) {
+        dom.searchForm.classList.remove('has-value');
+      }
       dom.searchInput.focus();
       if (state.route.view === 'catalog' && state.route.q) {
         navigate({ view: 'catalog', q: '', collection: state.route.collection || '' });
@@ -3414,6 +4358,108 @@
         if (product) {
           addProductToBag(product, 1);
         }
+        return;
+      }
+
+      if (action === 'quick-view') {
+        ev.preventDefault();
+        ev.stopPropagation();
+        const pid = actionBtn.getAttribute('data-product-id');
+        if (pid) {
+          openQuickView(pid);
+        }
+        return;
+      }
+
+      if (action === 'quick-view-close') {
+        ev.preventDefault();
+        closeQuickView();
+        return;
+      }
+
+      if (action === 'qv-qty-dec' || action === 'qv-qty-inc') {
+        ev.preventDefault();
+        const p = findProductById(state.ui.quickViewId);
+        if (!p) return;
+        const maxAdd = Math.max(1, (Number(p.stock) || 0) - getCartQuantityForProduct(p.id));
+        const delta = action === 'qv-qty-inc' ? 1 : -1;
+        state.ui.quickViewQty = Math.max(1, Math.min(maxAdd, (state.ui.quickViewQty || 1) + delta));
+        renderQuickViewDialog();
+        return;
+      }
+
+      if (action === 'qv-add-to-bag') {
+        ev.preventDefault();
+        const p = findProductById(state.ui.quickViewId);
+        if (p) {
+          const qtyToAdd = state.ui.quickViewQty || 1;
+          state.ui.quickViewQty = 1;
+          addProductToBag(p, qtyToAdd);
+        }
+        return;
+      }
+
+      if (action === 'set-grid-mode') {
+        ev.preventDefault();
+        const nextMode = actionBtn.getAttribute('data-mode') || 'large';
+        state.ui.gridMode = nextMode;
+        storageSet(STORAGE_KEYS.GRID_MODE, nextMode);
+        render();
+        return;
+      }
+
+      if (action === 'catalog-load-more') {
+        ev.preventDefault();
+        state.ui.homeLimit = (state.ui.homeLimit || 24) + 24;
+        render();
+        return;
+      }
+
+      if (action === 'catalog-show-all') {
+        ev.preventDefault();
+        state.ui.homeLimit = 9999;
+        render();
+        return;
+      }
+
+      if (action === 'photo-modal-close') {
+        ev.preventDefault();
+        closePhotoSearchModal();
+        return;
+      }
+
+      if (action === 'photo-modal-pick') {
+        ev.preventDefault();
+        const input = document.getElementById('photo-modal-file-input');
+        if (input) input.click();
+        return;
+      }
+
+      if (action === 'photo-modal-sample') {
+        ev.preventDefault();
+        const filters = readPhotoModalFilters();
+        state.visual.q = filters.q;
+        state.visual.collection = filters.collection;
+        closePhotoSearchModal();
+        navigate({ view: 'visual', q: filters.q, collection: filters.collection });
+        loadSampleVisualPhoto();
+        return;
+      }
+
+      if (action === 'home-upload-photo') {
+        ev.preventDefault();
+        if (dom.homeVisualInput) {
+          dom.homeVisualInput.click();
+        } else {
+          openPhotoSearchModal();
+        }
+        return;
+      }
+
+      if (action === 'home-demo-sample') {
+        ev.preventDefault();
+        navigate({ view: 'visual', q: '', collection: '' });
+        loadSampleVisualPhoto();
         return;
       }
 
@@ -3470,6 +4516,12 @@
         ev.preventDefault();
         const input = document.getElementById('visual-file-input');
         if (input) input.click();
+        return;
+      }
+
+      if (action === 'visual-sample') {
+        ev.preventDefault();
+        loadSampleVisualPhoto();
         return;
       }
 
@@ -3626,8 +4678,44 @@
     }
 
     ev.preventDefault();
+    closeQuickView();
     const nextRoute = parseRouteFromUrl(resolved.href);
+    if (nextRoute.view === 'visual' && state.route.view !== 'visual') {
+      openPhotoSearchModal({ q: nextRoute.q || '', collection: nextRoute.collection || '' });
+      return;
+    }
+    closePhotoSearchModal();
+    clearTransitionClasses();
+    if (state.route.view === 'product' && state.route.slug && nextRoute.view !== 'product') {
+      state.ui.pendingTransitionSlug = state.route.slug;
+    } else if (nextRoute.view === 'product' && nextRoute.slug) {
+      const clickedCard = anchor.closest('.product-card');
+      if (clickedCard) {
+        clickedCard.classList.add('is-transitioning');
+        state.ui.pendingTransitionSlug = nextRoute.slug;
+      }
+    }
     navigate(nextRoute);
+  });
+
+  // Quick '/' keyboard shortcut to focus search bar
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key !== '/' || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+    const t = ev.target;
+    if (
+      t &&
+      (t.tagName === 'INPUT' ||
+        t.tagName === 'TEXTAREA' ||
+        t.tagName === 'SELECT' ||
+        t.isContentEditable)
+    ) {
+      return;
+    }
+    if (dom.searchInput) {
+      ev.preventDefault();
+      dom.searchInput.focus();
+      dom.searchInput.select();
+    }
   });
 
   // Keyboard navigation for product image gallery
@@ -3650,9 +4738,10 @@
     }
   });
 
-  // Clipboard paste support on Visual Search view
+  // Clipboard paste support on Visual Search view or open Photo Search popup
   document.addEventListener('paste', function (ev) {
-    if (state.route.view !== 'visual') return;
+    const modalOpen = Boolean(dom.photoDialog && dom.photoDialog.open);
+    if (state.route.view !== 'visual' && !modalOpen) return;
     const clipboard = ev.clipboardData;
     if (!clipboard || !clipboard.items) return;
     for (let i = 0; i < clipboard.items.length; i += 1) {
@@ -3661,7 +4750,11 @@
         const file = item.getAsFile();
         if (file) {
           ev.preventDefault();
-          setVisualFile(file);
+          if (modalOpen) {
+            submitPhotoFromModal(file);
+          } else {
+            setVisualFile(file);
+          }
           return;
         }
       }

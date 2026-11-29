@@ -3,29 +3,40 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0047FF">
-  <meta name="description" content="Sightcart — Photo-led storefront for visual search, product discovery, and sandbox checkout.">
-  <title>Sightcart</title>
+  <meta name="theme-color" content="#F7F9FC">
+  <meta name="description" content="Sightcart — Photo-led visual search storefront with hybrid reranking, curated recommendations, and sandbox checkout.">
+  <title>Sightcart — Visual Storefront</title>
   <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/hero.webp" as="image" type="image/webp">
   <link rel="stylesheet" href="style.css">
+  <script>
+    document.documentElement.classList.add('js-ready');
+  </script>
   <script src="app.js" defer></script>
 </head>
 <body>
+  <div class="ambient-canvas" aria-hidden="true">
+    <div class="ambient-canvas__glow"></div>
+    <div class="ambient-canvas__grid"></div>
+  </div>
+
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
   <header class="site-header" id="site-header">
     <div class="container header-inner">
       <div class="header-primary">
         <a href="./" class="brand" id="brand-link" aria-label="Sightcart home">
-          <img
-            src="/assets/mark.svg"
-            alt=""
-            width="28"
-            height="28"
-            class="brand__mark"
-            decoding="async"
-          >
-          <span class="brand__name">Sightcart</span>
+          <span class="brand__mark-wrap">
+            <img
+              src="/assets/mark.svg"
+              alt=""
+              width="28"
+              height="28"
+              class="brand__mark"
+              decoding="async"
+            >
+          </span>
+          <span class="brand__name" translate="no">Sightcart</span>
         </a>
 
         <nav class="header-nav" id="header-nav" aria-label="Collections">
@@ -35,15 +46,20 @@
 
       <form class="search-form" role="search" id="header-search-form" novalidate>
         <label class="sr-only" for="header-search-input">Search the catalog</label>
+        <svg class="search-form__icon" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="9" cy="9" r="5.75"/>
+          <path d="M13.25 13.25 17 17"/>
+        </svg>
         <input
           id="header-search-input"
           class="search-form__input"
           type="search"
           name="q"
-          placeholder="Search the collection"
+          placeholder="Search catalog, e.g. table lamp, velvet chair…"
           autocomplete="off"
           enterkeyhint="search"
         >
+        <kbd class="search-form__kbd" id="header-search-kbd" aria-hidden="true">/</kbd>
         <button
           type="button"
           class="search-form__clear"
@@ -100,9 +116,10 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <div class="footer-left">
-        <span class="footer-brand">Sightcart</span>
+        <span class="footer-mark" aria-hidden="true"></span>
+        <span class="footer-brand" translate="no">Sightcart</span>
         <span class="footer-sep" aria-hidden="true">/</span>
-        <span>Sandbox storefront &middot; Simulated checkout, no payment card</span>
+        <span>Visual retrieval &amp; sandbox commerce &middot; Simulated checkout, no payment card</span>
       </div>
       <nav class="footer-nav" aria-label="Footer links">
         <a href="./" data-footer-nav="home">Catalog</a>
@@ -112,6 +129,16 @@
       </nav>
     </div>
   </footer>
+
+  <input id="home-visual-input" type="file" accept="image/*" hidden>
+
+  <dialog class="quick-dialog" id="quick-view-dialog" closedby="any" aria-labelledby="quick-view-title">
+    <div class="quick-dialog__inner" id="quick-view-body"></div>
+  </dialog>
+
+  <dialog class="photo-dialog" id="photo-search-dialog" closedby="any" aria-labelledby="photo-dialog-title">
+    <div class="photo-dialog__inner" id="photo-dialog-body"></div>
+  </dialog>
 
   <div class="toast-stack" id="toast-stack" aria-live="polite" aria-atomic="false"></div>
   <div class="sr-only" id="live-polite" role="status" aria-live="polite" aria-atomic="true"></div>

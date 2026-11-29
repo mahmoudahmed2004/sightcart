@@ -1,5 +1,29 @@
+# Local environment, caches, and handoff artifacts
 .handoff/
 artifacts/
 .venv/
 __pycache__/
 .pytest_cache/
+*.pyc
+*.pyo
+*.log
+.DS_Store
+Thumbs.db
+
+# Large archives, videos, databases, and model weights
+*.zip
+*.tar.gz
+*.7z
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.sqlite3
+*.sqlite3-journal
+*.db
+*.safetensors
+*.onnx
+*.onnx_data
+*.bin
+*.pt
+*.ckpt

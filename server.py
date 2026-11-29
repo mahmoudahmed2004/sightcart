@@ -97,7 +97,8 @@ def javascript():
 def health():
     return {"status": "ok", "sandbox": True, "catalog_count": len(app.state.store.products),
             "image_search": app.state.visual is not None,
-            "image_model_warm": app.state.visual is not None and app.state.visual.encoder is not None}
+            "image_model_warm": app.state.visual is not None and app.state.visual.encoder is not None,
+            "image_adapter": app.state.visual is not None and app.state.visual.weights is not None}
 
 
 @app.post("/api/store/visual-search")

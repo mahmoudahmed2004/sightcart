@@ -520,6 +520,7 @@
       loaded: false,
       error: null,
       heroProduct: null,
+      heroProductRequested: false,
       abortController: null,
     },
 
@@ -958,7 +959,27 @@
         return p;
       }
     }
-    return products[0];
+    return null;
+  }
+
+  async function ensureHeroProductLoaded() {
+    if (state.catalog.heroProduct || state.catalog.heroProductRequested) return;
+    state.catalog.heroProductRequested = true;
+    try {
+      const data = await api.getCatalog({ q: '', collection: 'home' });
+      if (Array.isArray(data.products)) {
+        indexProducts(data.products);
+        const picked = pickHeroProduct(data.products);
+        if (picked) {
+          state.catalog.heroProduct = picked;
+          if (state.route.view === 'catalog' && !state.route.q) {
+            render();
+          }
+        }
+      }
+    } catch (_err) {
+      state.catalog.heroProductRequested = false;
+    }
   }
 
   async function ensureCollectionsLoaded() {
@@ -976,7 +997,10 @@
       if (Array.isArray(data.products)) {
         indexProducts(data.products);
         if (!state.catalog.heroProduct) {
-          state.catalog.heroProduct = pickHeroProduct(data.products);
+          const picked = pickHeroProduct(data.products);
+          if (picked) {
+            state.catalog.heroProduct = picked;
+          }
         }
       }
     } catch (_err) {
@@ -1017,11 +1041,11 @@
 
       indexProducts(products);
 
-      if (!q && (!collection || !state.catalog.heroProduct)) {
-        const picked = pickHeroProduct(products);
-        if (picked) {
-          state.catalog.heroProduct = picked;
-        }
+      const picked = pickHeroProduct(products);
+      if (picked) {
+        state.catalog.heroProduct = picked;
+      } else if (!q && !state.catalog.heroProduct) {
+        ensureHeroProductLoaded();
       }
 
       syncHeaderNav();
@@ -1785,11 +1809,6 @@
   }
 
   function renderEditorialHero() {
-    const activeCollection = state.route.collection || '';
-    const collectionName = activeCollection ? getCollectionLabel(activeCollection) : '';
-    const overline = collectionName ? collectionName.toUpperCase() + ' EDIT' : 'STOREFRONT EDIT';
-    const headline = collectionName ? collectionName + ' edit.' : 'The lounge edit.';
-    const ctaText = collectionName ? 'Browse ' + collectionName.toLowerCase() : 'Explore catalog';
     const heroProd = state.catalog.heroProduct;
     const heroHref =
       heroProd && heroProd.slug
@@ -1817,8 +1836,7 @@
               '</span><span class="hero__caption-sep" aria-hidden="true">/</span>'
             : '') +
           '<span class="hero__caption-title">' +
-          escapeHtml(heroProd.title) +
-          '</span>' +
+          'Aiden leather chair</span>' +
           '<span class="hero__caption-price">' +
           escapeHtml(formatUsd(heroProd.price_cents)) +
           '</span>' +
@@ -1827,18 +1845,12 @@
         : '') +
       '</div>' +
       '<div class="hero__panel">' +
-      '<p class="hero__overline">' +
-      escapeHtml(overline) +
-      '</p>' +
-      '<h1 class="hero__title">' +
-      escapeHtml(headline) +
-      '</h1>' +
-      '<p class="hero__desc">Search by photo or words across real catalog objects, compare silhouettes, and place sandbox orders with transparent pricing.</p>' +
+      '<h1 class="hero__title">Find it from a photo.</h1>' +
+      '<p class="hero__desc">Upload something you spotted. Browse similar pieces and choose what fits your space.</p>' +
       '<div class="hero__actions">' +
-      '<a href="#catalog-section" class="btn btn--white" data-scroll-target="catalog-section">' +
-      escapeHtml(ctaText) +
-      ' <span aria-hidden="true">&#8599;</span></a>' +
-      '<a href="?view=visual" class="btn btn--ghost-light">Search by photo</a>' +
+      '<a href="?view=visual" class="btn btn--cobalt">Search by photo</a>' +
+      '<a href="#catalog-section" class="btn btn--outline" data-scroll-target="catalog-section">' +
+      'Explore catalog <span aria-hidden="true">&#8599;</span></a>' +
       '</div>' +
       '</div>' +
       '</section>'
@@ -1869,31 +1881,14 @@
       return '';
     }
 
-    const heading = hc.label || (hasPersisted ? 'Based on your session' : 'Featured picks');
-    const sourceBadge = hc.source
-      ? '<span class="badge badge--info">' + escapeHtml(humanizeToken(hc.source)) + '</span>'
+    const heading = 'Continue exploring';
+    const topic = persisted.q || persisted.viewedTitle || hc.label || '';
+    const contextBarHtml = hasPersisted ?
+      '<div class="context-bar"><div class="context-bar__info">' +
+      '<span class="context-topic" title="' + escapeHtml(topic) + '">' +
+      escapeHtml((persisted.q ? 'Last search: ' : 'Last viewed: ') + topic) +
+      '</span></div><button type="button" class="btn btn--outline btn--sm" data-action="clear-context">Clear</button></div>'
       : '';
-
-    let contextBarHtml = '';
-    if (hasPersisted) {
-      contextBarHtml =
-        '<div class="context-bar">' +
-        '<div class="context-bar__info">' +
-        '<span class="muted">Saved in this session:</span>' +
-        (persisted.q
-          ? '<span class="context-chip">Last search: <strong>&ldquo;' +
-            escapeHtml(persisted.q) +
-            '&rdquo;</strong></span>'
-          : '') +
-        (persisted.viewed
-          ? '<span class="context-chip">Last viewed: <strong>' +
-            escapeHtml(persisted.viewedTitle || persisted.viewed) +
-            '</strong></span>'
-          : '') +
-        '</div>' +
-        '<button type="button" class="btn btn--outline btn--sm" data-action="clear-context">Clear context</button>' +
-        '</div>';
-    }
 
     let bodyHtml = '';
     if (hc.loading) {
@@ -1924,7 +1919,6 @@
       '<h2 class="section-title" id="home-context-heading">' +
       escapeHtml(heading) +
       '</h2>' +
-      sourceBadge +
       '</div>' +
       '<div class="section-header__right">' +
       (hc.products && hc.products.length
@@ -1989,9 +1983,9 @@
 
     const parts = [];
 
-    if (!isSearch) {
+    if (isHome) {
       parts.push(renderEditorialHero());
-    } else {
+    } else if (isSearch) {
       parts.push(
         '<section class="results-header">' +
           '<div>' +
@@ -2006,7 +2000,6 @@
           escapeHtml(q) +
           '&rdquo;<span class="accent-dot">.</span></h1>' +
           '<div class="results-header__meta">' +
-          '<span>Ranked with reranked retrieval</span>' +
           (collection
             ? '<span>&middot; Filtered to <strong>' +
               escapeHtml(getCollectionLabel(collection)) +

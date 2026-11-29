@@ -25,7 +25,7 @@ Try text search for “table lamp”, or upload a product photo and optionally a
 ## Search and commerce
 
 - **Text:** Assembly's BM25 and Granite candidate retrieval, followed by its LambdaRank model.
-- **Photo:** Framefind's frozen SigLIP 2 Base encoder with precomputed product vectors. A result labeled “Same catalog photo” is a unique decoded pixel match. Other results are ranked by similarity.
+- **Photo:** Framefind's frozen SigLIP 2 Base encoder with a trained metric and precomputed product vectors. A result labeled “Same catalog photo” is a unique decoded pixel match. Other results are ranked by similarity.
 - **Photo and text:** reciprocal rank fusion. The sandbox uses text refinement as a ranking signal.
 - **Orders:** SQLite transactions reserve inventory, enforce guest ownership, and make checkout retries and repeat status updates safe. The sandbox supports whole-order cancellation and refunds. Production payment, shipping, and line-item returns are part of the commercial integration plan.
 
@@ -44,3 +44,5 @@ The 250-item vector index was built locally from frozen SigLIP 2 Base, with one 
 The HTTP smoke test also covered text search, invalid uploads, concurrent reservations for the last available stock, checkout retry, guest isolation and idempotent sandbox payment and refund. The 30,000-image training run and phone-photo benchmark are tracked in the plan.
 
 [Download a sample photograph to upload](web/sample-query.webp) · [Desktop storefront](docs/storefront-live.png) · [Mobile photo search](docs/photo-search-live.png)
+
+[Training notebook, evaluation procedure and pilot results](docs/training.md).

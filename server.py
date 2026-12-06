@@ -16,6 +16,13 @@ from fastapi.staticfiles import StaticFiles
 from PIL import Image, UnidentifiedImageError
 from pydantic import BaseModel, Field
 
+from ai.copilot import CopilotService
+from ai.corpus import build_knowledge_corpus
+from ai.knowledge_index import KnowledgeIndex
+from ai.llm_router import LLMRouter
+from ai.routes import ai_router
+from ai.security_gate import SecurityGate
+from ai.telemetry import PrincipalRateLimiter, TelemetryService
 from auth import IdentityService, Principal, auth_middleware_handler, auth_router
 from commerce import Commerce
 from demo_seed import seed_demo_accounts
@@ -68,6 +75,7 @@ async def lifespan(app: FastAPI):
         Lock(),
         PairRankers.load(ROOT / "models"),
     )
+    knowledge_index: KnowledgeIndex | None = None
     try:
         images_dir = ASSETS / "catalog-images"
         for product in engine.products.values():
@@ -82,9 +90,28 @@ async def lifespan(app: FastAPI):
         if identity.demo_mode:
             seed_demo_accounts(commerce)
 
+        knowledge_dir = Path(
+            os.environ.get("SIGHTCART_KNOWLEDGE_INDEX_DIR", ASSETS / "knowledge-index")
+        )
+        knowledge_index = KnowledgeIndex(
+            knowledge_dir,
+            ASSETS / "text-models" / "flashrank",
+            engine,
+        )
+        knowledge_index.ensure_indexed(
+            build_knowledge_corpus(ROOT / "data/catalog.json", ROOT / "data/policies")
+        )
+        security_gate = SecurityGate()
+        copilot = CopilotService(knowledge_index, LLMRouter(), security_gate)
+
         app.state.store = engine
         app.state.commerce = commerce
         app.state.identity = identity
+        app.state.knowledge_index = knowledge_index
+        app.state.security_gate = security_gate
+        app.state.copilot = copilot
+        app.state.telemetry = TelemetryService()
+        app.state.ai_rate_limiter = PrincipalRateLimiter()
         app.state.visual = None
         app.state.visual_lock = Lock()
         eager_vision = os.environ.get("SIGHTCART_EAGER_VISION", "1") != "0"
@@ -100,6 +127,8 @@ async def lifespan(app: FastAPI):
                 ).start()
         yield
     finally:
+        if knowledge_index is not None:
+            knowledge_index.close()
         engine.close()
 
 
@@ -107,6 +136,7 @@ app = FastAPI(title="Sightcart", lifespan=lifespan)
 options = StoreOptions(WEB)
 app.include_router(store_router(options))
 app.include_router(auth_router())
+app.include_router(ai_router())
 app.mount("/assets", StaticFiles(directory=WEB), name="assets")
 app.mount(
     "/catalog-images",

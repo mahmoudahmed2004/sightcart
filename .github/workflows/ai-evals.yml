@@ -1,0 +1,56 @@
+name: Sightcart Trusted AI Release Evals
+
+on:
+  workflow_dispatch:
+  release:
+    types: [published, prereleased]
+
+jobs:
+  ai-evals:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Verify required eval credentials (fail-on-skip)
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          if [ -z "$OPENAI_API_KEY" ]; then
+            echo "ERROR: OPENAI_API_KEY secret is required for DeepEval trusted release gate."
+            exit 1
+          fi
+
+      - name: Install runtime and eval dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt -r requirements-eval.txt
+
+      - name: Warm FlashRank ONNX model
+        run: |
+          python -c "from flashrank import Ranker; Ranker(model_name='ms-marco-MiniLM-L-12-v2', cache_dir='artifacts/text-models/flashrank')"
+
+      - name: Run 5-stage offline ablation hard gate
+        run: |
+          python scripts/eval_rag_ablation.py
+
+      - name: Run DeepEval 4/5 independent judge gate
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          SIGHTCART_DEEPEVAL_JUDGE_MODEL: "gpt-4o-mini"
+        run: |
+          python scripts/eval_deepeval_gate.py
+
+      - name: Run Promptfoo OWASP LLM Top 10 security scan
+        run: |
+          npx --yes promptfoo@latest eval -c evals/promptfoo.yaml --no-cache

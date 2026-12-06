@@ -1,5 +1,6 @@
 import { apiFetch, profileApi } from '/assets/js/api.js';
 import { initAuthDialog, openAuthDialog } from '/assets/js/auth-drawer.js';
+import { initCopilotDrawer } from '/assets/js/copilot-drawer.js';
 import { enhanceProductView } from '/assets/js/product-enhancements.js';
 import { mountProfileView } from '/assets/js/profile-view.js';
 import { bootstrapSession, getSessionRouteSignal, getSessionState } from '/assets/js/session.js';
@@ -5070,6 +5071,7 @@ let activePdpCleanup = null;
   // Bootstrap initial app state
   function init() {
     initAuthDialog({ showToast: showToast });
+    initCopilotDrawer();
     bootstrapSession()
       .then(function () {
         if (state.route.view === 'order' || state.route.view === 'profile' || state.route.view === 'ops') {

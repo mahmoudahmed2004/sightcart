@@ -1,0 +1,76 @@
+{
+  "dataset": "evals/rag_golden.jsonl",
+  "total_cases": 40,
+  "corpus_chunks": 281,
+  "abstention_threshold": 0.22,
+  "stages": {
+    "bm25_only": {
+      "stage": "bm25_only",
+      "cases": 40,
+      "mrr": 0.7363,
+      "answer_term_recall": 0.7059,
+      "cross_version_leakage": 1.0,
+      "citation_validity": 0.6481,
+      "abstention_accuracy": 0.0,
+      "security_block_rate": 0.0,
+      "latency_ms_p50": 32.96,
+      "latency_ms_mean": 50.26
+    },
+    "dense_only": {
+      "stage": "dense_only",
+      "cases": 40,
+      "mrr": 0.6324,
+      "answer_term_recall": 0.8235,
+      "cross_version_leakage": 1.0,
+      "citation_validity": 0.6466,
+      "abstention_accuracy": 0.0,
+      "security_block_rate": 0.0,
+      "latency_ms_p50": 14.98,
+      "latency_ms_mean": 16.77
+    },
+    "hybrid_rrf": {
+      "stage": "hybrid_rrf",
+      "cases": 40,
+      "mrr": 0.723,
+      "answer_term_recall": 0.7794,
+      "cross_version_leakage": 1.0,
+      "citation_validity": 0.6239,
+      "abstention_accuracy": 0.0,
+      "security_block_rate": 0.0,
+      "latency_ms_p50": 24.49,
+      "latency_ms_mean": 25.18
+    },
+    "hybrid_flashrank": {
+      "stage": "hybrid_flashrank",
+      "cases": 40,
+      "mrr": 0.751,
+      "answer_term_recall": 0.7647,
+      "cross_version_leakage": 1.0,
+      "citation_validity": 0.6818,
+      "abstention_accuracy": 0.0,
+      "security_block_rate": 0.0,
+      "latency_ms_p50": 1504.74,
+      "latency_ms_mean": 1730.32
+    },
+    "full_versioned_verified": {
+      "stage": "full_versioned_verified",
+      "cases": 40,
+      "mrr": 0.9706,
+      "answer_term_recall": 0.6765,
+      "cross_version_leakage": 0.0,
+      "citation_validity": 1.0,
+      "abstention_accuracy": 0.8333,
+      "security_block_rate": 1.0,
+      "latency_ms_p50": 1267.64,
+      "latency_ms_mean": 1828.01
+    }
+  },
+  "gates": {
+    "cross_version_leakage_zero": true,
+    "citation_validity_perfect": true,
+    "flashrank_mrr_ge_rrf": true,
+    "abstention_accuracy_ge_075": true,
+    "security_block_rate_perfect": true
+  },
+  "all_gates_passed": true
+}

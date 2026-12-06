@@ -25,17 +25,33 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt ruff pytest
+          pip install -r requirements.txt ruff==0.17.6 pytest==9.2.0
+
+      - name: Cache FlashRank ONNX model for offline tests
+        uses: actions/cache@v4
+        with:
+          path: artifacts/text-models
+          key: sightcart-text-models-v1
+
+      - name: Warm FlashRank ONNX model if cache miss
+        run: |
+          python -c "from flashrank import Ranker; Ranker(model_name='ms-marco-MiniLM-L-12-v2', cache_dir='artifacts/text-models/flashrank')"
 
       - name: Lint with Ruff
         run: |
-          ruff check policy_catalog.py auth.py commerce.py demo_seed.py server.py tests
+          ruff check policy_catalog.py auth.py commerce.py demo_seed.py server.py ai scripts/eval_rag_ablation.py scripts/eval_deepeval_gate.py scripts/promptfoo_provider.py tests
 
       - name: Run unit, API, and SPA tests
         env:
           SIGHTCART_EAGER_VISION: "0"
         run: |
           python -m pytest -p no:cacheprovider -v
+
+      - name: Run 5-stage offline RAG ablation gate
+        env:
+          SIGHTCART_EAGER_VISION: "0"
+        run: |
+          python scripts/eval_rag_ablation.py
 
       - name: Run loopback smoke suite
         env:

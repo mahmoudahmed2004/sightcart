@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import math
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from threading import Lock
@@ -154,8 +154,9 @@ def read_catalog(path: Path) -> list[Product]:
     return products
 
 
-def complement_allowed(anchor: Product, target: Product) -> bool:
-    if anchor.id == target.id or target.stock == 0:
+def complement_allowed(anchor: Product, target: Product, *, target_stock: int | None = None) -> bool:
+    stock = target.stock if target_stock is None else target_stock
+    if anchor.id == target.id or stock == 0:
         return False
     if target.kind not in COMPANIONS.get(anchor.kind, {}):
         return False
@@ -279,16 +280,50 @@ class StoreEngine:
         sparse = next(self.sparse.query_embed(query))
         return models.SparseVector(indices=sparse.indices.tolist(), values=sparse.values.tolist())
 
+    def embed_documents(
+        self, texts: Sequence[str], *, batch_size: int = 16
+    ) -> tuple[list[list[float]], list[models.SparseVector]]:
+        """Embed document texts with dense + BM25 while holding StoreEngine.lock only."""
+        if not texts:
+            return [], []
+        items = list(texts)
+        with self.lock:
+            dense_vecs = [vec.tolist() for vec in self.dense.embed(items, batch_size=batch_size)]
+            sparse_vecs = [
+                models.SparseVector(indices=sp.indices.tolist(), values=sp.values.tolist())
+                for sp in self.sparse.embed(items)
+            ]
+            return dense_vecs, sparse_vecs
+
+    def embed_texts(
+        self, texts: Sequence[str], *, batch_size: int = 16
+    ) -> tuple[list[list[float]], list[models.SparseVector]]:
+        return self.embed_documents(texts, batch_size=batch_size)
+
+    def embed_query(self, query: str) -> tuple[list[float], models.SparseVector]:
+        """Embed a single query with dense + BM25 while holding StoreEngine.lock only."""
+        with self.lock:
+            dense_vec = next(self.dense.query_embed(query)).tolist()
+            sparse = next(self.sparse.query_embed(query))
+            sparse_vec = models.SparseVector(indices=sparse.indices.tolist(), values=sparse.values.tolist())
+            return dense_vec, sparse_vec
+
+    @staticmethod
+    def _stock_of(product: Product, live_stock: Mapping[int, int] | None) -> int:
+        return product.stock if live_stock is None else int(live_stock.get(product.id, 0))
+
     def search(
         self,
         query: str,
         collection: str = "",
         strategy: Literal["bm25", "dense", "hybrid", "reranked"] = "reranked",
+        *,
+        live_stock: Mapping[int, int] | None = None,
     ) -> list[Product]:
         normalized = normalize_query(query)
         if not normalized:
             return self.catalog(collection)
-        eligible = [p.id for p in self.catalog(collection) if p.stock]
+        eligible = [p.id for p in self.catalog(collection) if self._stock_of(p, live_stock) > 0]
         if not eligible:
             return []
         where = candidate_filter(eligible)
@@ -324,9 +359,12 @@ class StoreEngine:
         collection: str = "",
         *,
         ranking: Literal["retrieval", "learned", "guarded"] = "guarded",
+        live_stock: Mapping[int, int] | None = None,
     ) -> tuple[str | None, list[Product]]:
         normalized = normalize_query(query)
-        available = [product for product in self.catalog(collection) if product.stock]
+        available = [
+            product for product in self.catalog(collection) if self._stock_of(product, live_stock) > 0
+        ]
         if not normalized or not available:
             return None, []
 
@@ -371,7 +409,10 @@ class StoreEngine:
                 for product in available
                 if product.collection == topic
                 and product.id != exact.id
-                and (product.kind == exact.kind or complement_allowed(exact, product))
+                and (
+                    product.kind == exact.kind
+                    or complement_allowed(exact, product, target_stock=self._stock_of(product, live_stock))
+                )
             ]
             ranked = rank_topic_hits(topic, semantic_hits, keyword_hits)
             order = {item_id: index for index, item_id in enumerate(ranked)}
@@ -460,10 +501,21 @@ class StoreEngine:
             key=lambda item_id: -(1 / (4 + positions[item_id]) + 1 / (4 + learned[item_id])),
         )
 
-    def recommendations(self, anchor: Product) -> tuple[list[Recommendation], list[Recommendation]]:
-        available = [p for p in self.products.values() if p.stock and p.id != anchor.id]
+    def recommendations(
+        self,
+        anchor: Product,
+        *,
+        live_stock: Mapping[int, int] | None = None,
+    ) -> tuple[list[Recommendation], list[Recommendation]]:
+        available = [
+            p for p in self.products.values() if self._stock_of(p, live_stock) > 0 and p.id != anchor.id
+        ]
         substitutes = [p.id for p in available if p.kind == anchor.kind]
-        linked = [p.id for p in available if complement_allowed(anchor, p)]
+        linked = [
+            p.id
+            for p in available
+            if complement_allowed(anchor, p, target_stock=self._stock_of(p, live_stock))
+        ]
         reasons = COMPANIONS.get(anchor.kind, {})
         with self.lock:
             similar_ids = (

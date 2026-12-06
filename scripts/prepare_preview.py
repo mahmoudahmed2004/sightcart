@@ -16,14 +16,15 @@ ROOT = Path(__file__).resolve().parents[1]
 ARTIFACTS = ROOT / "artifacts"
 
 
-def load_image(row: dict) -> Path:
-    destination = ARTIFACTS / "catalog-images" / f"{row['id']}.webp"
+def _download_image(url: str, destination: Path) -> Path:
     if destination.is_file():
         return destination
-    url = row["image"]
     origin = urlsplit(url)
-    if origin.scheme != "https" or origin.hostname not in {"cdn.dummyjson.com", "amazon-berkeley-objects.s3.us-east-1.amazonaws.com"}:
-        raise ValueError(f"Unexpected fixture image source for {row['id']}")
+    if origin.scheme != "https" or origin.hostname not in {
+        "cdn.dummyjson.com",
+        "amazon-berkeley-objects.s3.us-east-1.amazonaws.com",
+    }:
+        raise ValueError(f"Unexpected fixture image source: {url}")
     for attempt in range(3):
         try:
             with requests.get(url, stream=True, timeout=(8, 25), allow_redirects=False) as response:
@@ -45,11 +46,29 @@ def load_image(row: dict) -> Path:
     raise RuntimeError("Image download did not finish.")
 
 
-def prepare(device: str, photos_only: bool):
+def load_image(row: dict) -> Path:
+    destination = ARTIFACTS / "catalog-images" / f"{row['id']}.webp"
+    return _download_image(row["image"], destination)
+
+
+def load_gallery_images(row: dict) -> list[Path]:
+    saved = [load_image(row)]
+    extra_urls = [u for u in row.get("images", []) if u != row["image"]]
+    for idx, url in enumerate(extra_urls, start=2):
+        destination = ARTIFACTS / "catalog-images" / f"{row['id']}-{idx}.webp"
+        saved.append(_download_image(url, destination))
+    return saved
+
+
+def prepare(device: str, photos_only: bool, gallery: bool = False):
     rows = json.loads((ROOT / "data/catalog.json").read_text(encoding="utf-8"))["products"]
     (ARTIFACTS / "catalog-images").mkdir(parents=True, exist_ok=True)
     with ThreadPoolExecutor(max_workers=10) as workers:
-        files = list(workers.map(load_image, rows))
+        if gallery:
+            gallery_lists = list(workers.map(load_gallery_images, rows))
+            files = [paths[0] for paths in gallery_lists]
+        else:
+            files = list(workers.map(load_image, rows))
     print(f"Ready catalog photos: {len(files)}", flush=True)
     if photos_only:
         return
@@ -84,4 +103,5 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
     parser.add_argument("--photos-only", action="store_true")
+    parser.add_argument("--gallery", action="store_true")
     prepare(**vars(parser.parse_args()))

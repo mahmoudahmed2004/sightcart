@@ -11,6 +11,8 @@ from fastapi.responses import FileResponse, RedirectResponse
 from pydantic import BaseModel, Field
 from starlette.staticfiles import StaticFiles
 
+from policy_catalog import product_policy_badge
+
 from .store import COLLECTIONS, Product, Recommendation
 
 
@@ -44,16 +46,19 @@ class ProductPage(BaseModel):
     product: Product
     similar: list[Recommendation]
     complements: list[Recommendation]
+    policy_badge: dict[str, object] | None = None
 
 
 def store_router(options: StoreOptions) -> APIRouter:
     router = APIRouter()
 
-    def apply_stock(request: Request, products: list[Product]) -> list[Product]:
+    def current_stock(request: Request) -> dict[int, int] | None:
         commerce = getattr(request.app.state, "commerce", None)
-        if commerce is None:
+        return commerce.stock() if commerce is not None else None
+
+    def apply_stock(products: list[Product], stock: dict[int, int] | None) -> list[Product]:
+        if stock is None:
             return products
-        stock = commerce.stock()
         return [product.model_copy(update={"stock": stock.get(product.id, 0)}) for product in products]
 
     @router.get("/api/store/catalog", response_model=CatalogResponse, tags=["Store"])
@@ -66,11 +71,14 @@ def store_router(options: StoreOptions) -> APIRouter:
         if collection and collection not in COLLECTIONS:
             raise HTTPException(422, "Unknown collection.")
         engine = request.app.state.store
+        stock = current_stock(request)
         products = (
-            engine.search(q, collection, strategy=rank) if q.strip() else engine.catalog(collection)
+            engine.search(q, collection, strategy=rank, live_stock=stock)
+            if q.strip()
+            else engine.catalog(collection)
         )
         return CatalogResponse(
-            products=apply_stock(request, products),
+            products=apply_stock(products, stock),
             total=len(products),
             collections=[
                 Collection(id=key, label=label, count=len(engine.catalog(key)))
@@ -88,20 +96,27 @@ def store_router(options: StoreOptions) -> APIRouter:
         if collection and collection not in COLLECTIONS:
             raise HTTPException(422, "Unknown collection.")
         engine = request.app.state.store
+        stock = current_stock(request)
         if q.strip():
-            topic, products = engine.home_search(q, collection)
+            topic, products = engine.home_search(q, collection, live_stock=stock)
             return HomeContext(
-                source="search", collection=topic, label=q.strip(),
-                products=[p for p in apply_stock(request, products) if p.stock > 0]
+                source="search",
+                collection=topic,
+                label=q.strip(),
+                products=[p for p in apply_stock(products, stock) if p.stock > 0],
             )
         anchor = engine.by_slug.get(viewed)
         if anchor:
-            similar, complements = engine.recommendations(anchor)
+            similar, complements = engine.recommendations(anchor, live_stock=stock)
             return HomeContext(
                 source="view",
                 collection=anchor.collection,
                 label=anchor.title,
-                products=[p for p in apply_stock(request, [row.product for row in (*similar, *complements)]) if p.stock > 0][:4],
+                products=[
+                    p
+                    for p in apply_stock([row.product for row in (*similar, *complements)], stock)
+                    if p.stock > 0
+                ][:4],
             )
         return HomeContext(source="none")
 
@@ -111,16 +126,22 @@ def store_router(options: StoreOptions) -> APIRouter:
         product = engine.by_slug.get(slug)
         if product is None:
             raise HTTPException(404, "Product not found.")
-        similar, complements = engine.recommendations(product)
-        commerce = getattr(request.app.state, "commerce", None)
-        if commerce is not None:
-            stock = commerce.stock()
+        stock = current_stock(request)
+        similar, complements = engine.recommendations(product, live_stock=stock)
+        if stock is not None:
             product = product.model_copy(update={"stock": stock.get(product.id, 0)})
-            similar = [Recommendation(row.product.model_copy(update={"stock": stock[row.product.id]}), row.reason)
-                       for row in similar if stock.get(row.product.id, 0) > 0]
-            complements = [Recommendation(row.product.model_copy(update={"stock": stock[row.product.id]}), row.reason)
-                           for row in complements if stock.get(row.product.id, 0) > 0]
-        return ProductPage(product=product, similar=similar, complements=complements)
+            similar = [
+                Recommendation(row.product.model_copy(update={"stock": stock[row.product.id]}), row.reason)
+                for row in similar
+                if stock.get(row.product.id, 0) > 0
+            ]
+            complements = [
+                Recommendation(row.product.model_copy(update={"stock": stock[row.product.id]}), row.reason)
+                for row in complements
+                if stock.get(row.product.id, 0) > 0
+            ]
+        badge = product_policy_badge(product.collection, tags=product.tags, kind=product.kind)
+        return ProductPage(product=product, similar=similar, complements=complements, policy_badge=badge)
 
     @router.get("/store", include_in_schema=False)
     def storefront_redirect() -> RedirectResponse:

@@ -4,6 +4,7 @@ artifacts/
 .venv/
 __pycache__/
 .pytest_cache/
+.ruff_cache/
 *.pyc
 *.pyo
 *.log
@@ -20,6 +21,8 @@ Thumbs.db
 *.mkv
 *.sqlite3
 *.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
 *.db
 *.safetensors
 *.onnx

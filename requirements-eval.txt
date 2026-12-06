@@ -1,0 +1,7 @@
+# Isolated evaluation & CI release gate dependencies
+deepeval>=2.0
+asgi-lifespan>=2.1
+pytest>=9.0
+pytest-asyncio>=1.0
+ruff>=0.11
+langfuse>=3.0

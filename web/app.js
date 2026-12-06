@@ -1,5 +1,11 @@
-(function () {
-  'use strict';
+import { apiFetch, profileApi } from '/assets/js/api.js';
+import { initAuthDialog, openAuthDialog } from '/assets/js/auth-drawer.js';
+import { enhanceProductView } from '/assets/js/product-enhancements.js';
+import { mountProfileView } from '/assets/js/profile-view.js';
+import { bootstrapSession, getSessionRouteSignal, getSessionState } from '/assets/js/session.js';
+
+let activeViewCleanup = null;
+let activePdpCleanup = null;
 
   /* ========================================================================
      1. Constants & Storage Helpers
@@ -271,6 +277,54 @@
         canPay: false,
         canCancel: false,
         canRefund: true,
+        canShip: true,
+        canDeliver: false,
+        canReturn: false,
+      };
+    }
+
+    if (norm === 'shipped') {
+      return {
+        key: 'shipped',
+        raw: raw,
+        label: 'Shipped',
+        tone: 'info',
+        canPay: false,
+        canCancel: false,
+        canRefund: false,
+        canShip: false,
+        canDeliver: true,
+        canReturn: false,
+      };
+    }
+
+    if (norm === 'delivered') {
+      return {
+        key: 'delivered',
+        raw: raw,
+        label: 'Delivered',
+        tone: 'success',
+        canPay: false,
+        canCancel: false,
+        canRefund: false,
+        canShip: false,
+        canDeliver: false,
+        canReturn: true,
+      };
+    }
+
+    if (norm === 'expired') {
+      return {
+        key: 'expired',
+        raw: raw,
+        label: 'Expired',
+        tone: 'danger',
+        canPay: false,
+        canCancel: false,
+        canRefund: false,
+        canShip: false,
+        canDeliver: false,
+        canReturn: false,
       };
     }
 
@@ -313,81 +367,8 @@
      3. Same-Origin API Client (Exact Contract)
      ======================================================================== */
 
-  async function parseApiError(res) {
-    let payload = null;
-    let message = '';
-
-    try {
-      const contentType = res.headers.get('content-type') || '';
-      if (contentType.includes('application/json')) {
-        payload = await res.json();
-      } else {
-        const text = (await res.text()).trim();
-        if (text && text.length < 280) {
-          message = text;
-        }
-      }
-    } catch (_err) {
-      // Ignore parse failures and use status fallback.
-    }
-
-    if (payload && typeof payload === 'object') {
-      if (typeof payload.detail === 'string' && payload.detail.trim()) {
-        message = payload.detail.trim();
-      } else if (Array.isArray(payload.detail) && payload.detail.length > 0) {
-        message = payload.detail
-          .map(function (entry) {
-            if (typeof entry === 'string') return entry;
-            if (entry && entry.msg) return entry.msg;
-            return '';
-          })
-          .filter(Boolean)
-          .join('; ');
-      } else if (typeof payload.error === 'string' && payload.error.trim()) {
-        message = payload.error.trim();
-      } else if (typeof payload.message === 'string' && payload.message.trim()) {
-        message = payload.message.trim();
-      }
-    }
-
-    if (!message) {
-      const statusDefaults = {
-        400: 'The request could not be processed. Please check your input and try again.',
-        404: 'The requested item could not be found.',
-        409: 'Stock or total changed before this action completed. Please review the latest state.',
-        413: 'The uploaded photo is too large. Please try a smaller image file.',
-        415: 'Unsupported file type. Please upload a JPEG, PNG, or WebP image.',
-        422: 'The server rejected one or more fields. Please check your input.',
-        500: 'The storefront server encountered an internal error.',
-        503: 'The storefront service is temporarily unavailable. Please retry shortly.',
-      };
-      message = statusDefaults[res.status] || 'Request failed (HTTP ' + res.status + ').';
-    }
-
-    const err = new Error(message);
-    err.status = res.status;
-    err.payload = payload;
-    return err;
-  }
-
   async function requestJson(url, options) {
-    let res;
-    try {
-      res = await window.fetch(url, options);
-    } catch (err) {
-      if (err && err.name === 'AbortError') {
-        throw err;
-      }
-      const netErr = new Error('Could not reach the Sightcart server. Check your connection and try again.');
-      netErr.isNetworkError = true;
-      throw netErr;
-    }
-
-    if (!res.ok) {
-      throw await parseApiError(res);
-    }
-
-    return res.json();
+    return apiFetch(url, options || {});
   }
 
   const api = {
@@ -438,13 +419,15 @@
         headers: { Accept: 'application/json' },
         body: formData,
         signal: signal,
+        skipCsrf: true,
       });
     },
 
-    getCart: function () {
+    getCart: function (signal) {
       return requestJson('/api/cart', {
         method: 'GET',
         headers: { Accept: 'application/json' },
+        signal: signal || getSessionRouteSignal(),
       });
     },
 
@@ -492,12 +475,13 @@
       });
     },
 
-    orderAction: function (id, action) {
+    orderAction: function (id, action, signal) {
       return requestJson(
         '/api/orders/' + encodeURIComponent(id) + '/' + encodeURIComponent(action),
         {
           method: 'POST',
           headers: { Accept: 'application/json' },
+          signal: signal || getSessionRouteSignal(),
         }
       );
     },
@@ -538,6 +522,7 @@
     productDetail: {
       slug: '',
       product: null,
+      rawPage: null,
       similar: [],
       complements: [],
       activeImageIndex: 0,
@@ -623,7 +608,11 @@
     searchInput: document.getElementById('header-search-input'),
     searchClear: document.getElementById('header-search-clear'),
     photoBtn: document.getElementById('nav-photo-btn'),
+    copilotBtn: document.getElementById('nav-copilot-btn'),
     ordersBtn: document.getElementById('nav-orders-btn'),
+    profileBtn: document.getElementById('nav-profile-btn'),
+    opsBtn: document.getElementById('nav-ops-btn'),
+    accountBtn: document.getElementById('nav-account-btn'),
     cartBtn: document.getElementById('nav-cart-btn'),
     cartCount: document.getElementById('header-cart-count'),
     toastStack: document.getElementById('toast-stack'),
@@ -833,20 +822,45 @@
      6. Router & Browser History
      ======================================================================== */
 
+  function isSpaPathname(pathname) {
+    const clean = String(pathname || '/').replace(/\/index\.html$/i, '/');
+    return (
+      clean === '/' ||
+      clean === '/store' ||
+      clean === '/store/' ||
+      /^\/store\/p\/[^/]+\/?$/i.test(clean)
+    );
+  }
+
   function parseRouteFromUrl(urlStr) {
     const url = new URL(urlStr || window.location.href, window.location.origin);
     const params = url.searchParams;
     const productSlug = (params.get('product') || '').trim();
+    const viewSlug = (params.get('slug') || '').trim();
     const orderId = (params.get('order') || '').trim();
     const view = (params.get('view') || '').trim();
+    const tab = (params.get('tab') || '').trim();
     const q = (params.get('q') || '').trim();
     const collection = (params.get('collection') || '').trim();
 
+    if (view === 'product' && viewSlug) {
+      return { view: 'product', slug: viewSlug };
+    }
     if (productSlug) {
       return { view: 'product', slug: productSlug };
     }
+    const pathMatch = url.pathname.match(/^\/store\/p\/([^/]+)\/?$/i);
+    if (pathMatch && !view && !orderId) {
+      return { view: 'product', slug: decodeURIComponent(pathMatch[1]) };
+    }
     if (orderId) {
       return { view: 'order', id: orderId };
+    }
+    if (view === 'profile') {
+      return { view: 'profile', tab: tab };
+    }
+    if (view === 'ops') {
+      return { view: 'ops' };
     }
     if (view === 'visual') {
       return { view: 'visual', q: q, collection: collection };
@@ -861,13 +875,19 @@
   }
 
   function buildRouteUrl(route) {
-    const base = window.location.pathname || '/';
+    const currentPath = window.location.pathname || '/';
+    const base = currentPath === '/store/' ? '/store/' : '/';
     const params = new URLSearchParams();
 
     if (route.view === 'product' && route.slug) {
       params.set('product', route.slug);
     } else if (route.view === 'order' && route.id) {
       params.set('order', route.id);
+    } else if (route.view === 'profile') {
+      params.set('view', 'profile');
+      if (route.tab) params.set('tab', route.tab);
+    } else if (route.view === 'ops') {
+      params.set('view', 'ops');
     } else if (route.view === 'visual') {
       params.set('view', 'visual');
       if (route.q) params.set('q', route.q);
@@ -889,6 +909,7 @@
     if (!a || !b || a.view !== b.view) return false;
     if (a.view === 'product') return a.slug === b.slug;
     if (a.view === 'order') return String(a.id) === String(b.id);
+    if (a.view === 'profile') return (a.tab || '') === (b.tab || '');
     if (a.view === 'catalog' || a.view === 'visual') {
       return (a.q || '') === (b.q || '') && (a.collection || '') === (b.collection || '');
     }
@@ -994,6 +1015,9 @@
     } else if (route.view === 'order') {
       ensureCollectionsLoaded();
       loadOrderDetail(route.id);
+    } else if (route.view === 'profile' || route.view === 'ops') {
+      ensureCollectionsLoaded();
+      render();
     }
 
     if (opts.scrollTop) {
@@ -1044,6 +1068,10 @@
       title = 'Orders — Sightcart';
     } else if (r.view === 'order') {
       title = 'Order ' + r.id + ' — Sightcart';
+    } else if (r.view === 'profile') {
+      title = 'Profile Hub — Sightcart';
+    } else if (r.view === 'ops') {
+      title = 'Operations Console — Sightcart';
     }
     document.title = title;
   }
@@ -1225,6 +1253,7 @@
     const cachedProduct = state.slugIndex.get(String(slug)) || null;
     state.productDetail.slug = slug;
     state.productDetail.product = cachedProduct;
+    state.productDetail.rawPage = null;
     state.productDetail.similar = [];
     state.productDetail.complements = [];
     state.productDetail.activeImageIndex = 0;
@@ -1247,6 +1276,7 @@
       }
 
       state.productDetail.product = product;
+      state.productDetail.rawPage = data;
       state.productDetail.similar = Array.isArray(data.similar) ? data.similar : [];
       state.productDetail.complements = Array.isArray(data.complements) ? data.complements : [];
       state.productDetail.activeImageIndex = 0;
@@ -1488,7 +1518,7 @@
         showToast(opts.toastMessage, {
           tone: 'success',
           actionLabel: opts.showBagLink ? 'Open bag →' : '',
-          actionHref: opts.showBagLink ? '?view=cart' : '',
+          actionHref: opts.showBagLink ? '/?view=cart' : '',
         });
       }
     } catch (err) {
@@ -1513,7 +1543,7 @@
     if (existing >= stock) {
       showToast(
         'Maximum available stock (' + stock + ') for ' + product.title + ' is already in your bag.',
-        { tone: 'info', actionLabel: 'Open bag →', actionHref: '?view=cart' }
+        { tone: 'info', actionLabel: 'Open bag →', actionHref: '/?view=cart' }
       );
       return;
     }
@@ -1667,10 +1697,16 @@
       pay: 'Sandbox payment recorded for this order.',
       cancel: 'Sandbox order cancelled.',
       refund: 'Sandbox refund processed for this order.',
+      ship: 'Sandbox shipment recorded.',
+      deliver: 'Sandbox delivery recorded.',
     };
 
     try {
-      const data = await api.orderAction(id, action);
+      const sig = getSessionRouteSignal();
+      const data =
+        action === 'ship' || action === 'deliver'
+          ? await profileApi.simulateFulfillment(id, action, { signal: sig })
+          : await api.orderAction(id, action, sig);
       const updated = data && data.order ? data.order : data;
       state.orderDetail.actionPending = '';
       state.orderDetail.order = updated;
@@ -1797,6 +1833,26 @@
         dom.cartBtn.setAttribute('aria-current', 'page');
       } else {
         dom.cartBtn.removeAttribute('aria-current');
+      }
+    }
+
+    if (dom.profileBtn) {
+      const active = state.route.view === 'profile';
+      dom.profileBtn.classList.toggle('is-active', active);
+      if (active) {
+        dom.profileBtn.setAttribute('aria-current', 'page');
+      } else {
+        dom.profileBtn.removeAttribute('aria-current');
+      }
+    }
+
+    if (dom.opsBtn) {
+      const active = state.route.view === 'ops';
+      dom.opsBtn.classList.toggle('is-active', active);
+      if (active) {
+        dom.opsBtn.setAttribute('aria-current', 'page');
+      } else {
+        dom.opsBtn.removeAttribute('aria-current');
       }
     }
   }
@@ -3253,7 +3309,7 @@
           '<span><strong>' +
           escapeHtml(pluralize(inBag, 'unit', 'units')) +
           '</strong> currently in your bag.</span>' +
-          '<a href="?view=cart" class="text-link">Review bag &amp; checkout &rarr;</a>' +
+          '<a href="/?view=cart" class="text-link">Review bag &amp; checkout &rarr;</a>' +
           '</div>'
         : '') +
       '<dl class="spec-list">' +
@@ -3603,8 +3659,9 @@
 
     const order = od.order;
     const st = classifyOrderStatus(order.status);
+    const session = getSessionState();
     const items = (Array.isArray(order.items) ? order.items : []).map(normalizeOrderItem);
-    const createdAt = formatTimestamp(order.created_at);
+    const createdAt = formatTimestamp(order.created_at_iso || order.created_at);
     const busy = Boolean(od.actionPending);
 
     // Build clear 3-stage status progression.
@@ -3613,8 +3670,8 @@
     let step3Class = '';
     let step2Label = 'Sandbox payment';
     let step2Note = 'Ready for simulated payment';
-    let step3Label = 'Post-payment';
-    let step3Note = 'Refund available after payment';
+    let step3Label = 'Fulfillment & Post-payment';
+    let step3Note = 'Pre-shipment refund or delivery progression';
 
     if (st.key === 'pending') {
       step1Class = 'is-done';
@@ -3625,14 +3682,30 @@
       step2Class = 'is-done';
       step2Note = 'Sandbox payment confirmed';
       step3Class = 'is-current';
-      step3Note = 'Eligible for sandbox refund';
-    } else if (st.key === 'cancelled') {
+      step3Note = 'Ready for shipment or pre-shipment refund';
+    } else if (st.key === 'shipped') {
+      step1Class = 'is-done';
+      step2Class = 'is-done';
+      step2Note = 'Sandbox payment confirmed';
+      step3Class = 'is-current';
+      step3Label = 'In transit (Shipped)';
+      step3Note = 'Awaiting delivery confirmation';
+    } else if (st.key === 'delivered') {
+      step1Class = 'is-done';
+      step2Class = 'is-done';
+      step2Note = 'Sandbox payment confirmed';
+      step3Class = 'is-done';
+      step3Label = 'Delivered';
+      step3Note = order.delivered_at_iso
+        ? 'Delivered ' + formatTimestamp(order.delivered_at_iso)
+        : 'Eligible for policy-checked return or Smart Exchange';
+    } else if (st.key === 'cancelled' || st.key === 'expired') {
       step1Class = 'is-done';
       step2Class = 'is-cancelled';
-      step2Label = 'Cancelled';
-      step2Note = 'Order cancelled before payment';
+      step2Label = st.key === 'expired' ? 'Expired' : 'Cancelled';
+      step2Note = st.key === 'expired' ? '15-minute reservation expired' : 'Order cancelled before payment';
       step3Label = 'Closed';
-      step3Note = 'No further actions required';
+      step3Note = 'Stock restored to catalog';
     } else if (st.key === 'refunded') {
       step1Class = 'is-done';
       step2Class = 'is-done';
@@ -3646,9 +3719,13 @@
     if (st.key === 'pending') {
       actionGuidance = 'Simulate payment completion or cancel this sandbox order below.';
     } else if (st.key === 'paid') {
-      actionGuidance = 'Sandbox payment is complete. You can issue a simulated refund below.';
-    } else if (st.key === 'cancelled') {
-      actionGuidance = 'This sandbox order is cancelled. No further payment transitions apply.';
+      actionGuidance = 'Sandbox payment is complete. Issue a pre-shipment refund or simulate shipment.';
+    } else if (st.key === 'shipped') {
+      actionGuidance = 'Order is shipped. Direct pre-shipment refund is locked; simulate delivery to test returns.';
+    } else if (st.key === 'delivered') {
+      actionGuidance = 'Order delivered. Ask Copilot about your locked policy version or start a guided return.';
+    } else if (st.key === 'cancelled' || st.key === 'expired') {
+      actionGuidance = 'This sandbox order is closed. No further payment transitions apply.';
     } else if (st.key === 'refunded') {
       actionGuidance = 'This sandbox order has been refunded.';
     } else {
@@ -3722,6 +3799,11 @@
       '</p>' +
       '</div>' +
       '<div class="order-banner__right">' +
+      (order.policy_version
+        ? '<span class="badge badge--cobalt">Policy ' +
+          escapeHtml(order.policy_version) +
+          '</span>'
+        : '') +
       '<span class="badge badge--' +
       st.tone +
       '"><span class="badge__dot" aria-hidden="true"></span>' +
@@ -3788,6 +3870,24 @@
           (od.actionPending === 'refund' ? 'Refunding…' : 'Issue sandbox refund') +
           '</button>'
         : '') +
+      (session.demo_mode && st.canShip
+        ? '<button type="button" class="btn btn--outline" data-action="order-ship"' +
+          (busy ? ' disabled' : '') +
+          '>' +
+          (od.actionPending === 'ship' ? 'Shipping…' : 'Simulate shipment') +
+          '</button>'
+        : '') +
+      (session.demo_mode && st.canDeliver
+        ? '<button type="button" class="btn btn--cobalt" data-action="order-deliver"' +
+          (busy ? ' disabled' : '') +
+          '>' +
+          (od.actionPending === 'deliver' ? 'Delivering…' : 'Simulate delivery') +
+          '</button>'
+        : '') +
+      (st.canReturn
+        ? '<button type="button" class="btn btn--navy" data-action="order-start-return">Start return / exchange</button>'
+        : '') +
+      '<button type="button" class="btn btn--subtle" data-action="order-ask-copilot">Ask Copilot about this order</button>' +
       '<button type="button" class="btn btn--subtle" data-action="retry-order"' +
       (busy ? ' disabled' : '') +
       '>Refresh status</button>' +
@@ -3894,11 +3994,76 @@
     }
   }
 
+  function renderOpsPlaceholderView() {
+    const session = getSessionState();
+    const isOps = Boolean(session.authenticated && session.role === 'ops_reviewer');
+    if (!isOps) {
+      return (
+        '<div class="container view-stack">' +
+        '<section class="ops-shell-card">' +
+        '<p class="order-banner__overline">Merchant Operations</p>' +
+        '<h1 class="editorial-title">Operations reviewer access required<span class="accent-dot">.</span></h1>' +
+        '<p class="muted">Sign in as an operations reviewer (such as <code class="mono">ops@sightcart.demo</code> in demo mode) to access the HITL returns queue, evidence comparison, and quarantine ledger.</p>' +
+        '<div class="empty-state__actions">' +
+        '<button type="button" class="btn btn--cobalt" data-action="open-auth-modal">Sign in / Switch persona</button>' +
+        '<a href="/" class="btn btn--outline">Back to catalog</a>' +
+        '</div>' +
+        '</section>' +
+        '</div>'
+      );
+    }
+    return (
+      '<div class="container view-stack">' +
+      '<section class="ops-shell-card">' +
+      '<p class="order-banner__overline">Merchant Operations · ' +
+      escapeHtml(session.user?.email || 'ops_reviewer') +
+      '</p>' +
+      '<h1 class="editorial-title">Operations Console<span class="accent-dot">.</span></h1>' +
+      '<p class="muted">Authenticated as <strong class="mono">ops_reviewer</strong>. The live HITL return queue, SigLIP 2 evidence comparator, and quarantine settlement tables mount here in Plan 3.</p>' +
+      '<div class="empty-state__actions">' +
+      '<a href="/?view=profile" class="btn btn--outline">Open Profile Hub</a>' +
+      '<a href="/" class="btn btn--navy">Return to Storefront</a>' +
+      '</div>' +
+      '</section>' +
+      '</div>'
+    );
+  }
+
+  function runRouteCleanups() {
+    if (typeof activeViewCleanup === 'function') {
+      activeViewCleanup();
+      activeViewCleanup = null;
+    }
+    if (typeof activePdpCleanup === 'function') {
+      activePdpCleanup();
+      activePdpCleanup = null;
+    }
+  }
+
   function render() {
     if (!dom.appRoot) return;
+    runRouteCleanups();
     state.ui.transitionClaimed = false;
     let html = '';
     const v = state.route.view;
+
+    if (v === 'profile') {
+      dom.appRoot.replaceChildren();
+      activeViewCleanup = mountProfileView(dom.appRoot, {
+        initialTab: state.route.tab || 'overview',
+        navigate: navigate,
+        showToast: showToast,
+        announce: announce,
+        openAuthDialog: openAuthDialog,
+        reloadCart: loadCart,
+      });
+      return;
+    }
+
+    if (v === 'ops') {
+      dom.appRoot.innerHTML = renderOpsPlaceholderView();
+      return;
+    }
 
     if (v === 'catalog') {
       html = renderCatalogView();
@@ -3918,6 +4083,17 @@
 
     dom.appRoot.innerHTML = html;
     bindViewSpecificInputs();
+    if (v === 'product' && state.productDetail.product && !state.productDetail.loading && !state.productDetail.error) {
+      activePdpCleanup = enhanceProductView(
+        dom.appRoot,
+        state.productDetail.rawPage || {
+          product: state.productDetail.product,
+          similar: state.productDetail.similar,
+          complements: state.productDetail.complements,
+        },
+        { navigate: navigate, showToast: showToast, announce: announce }
+      );
+    }
     if (dom.quickDialog && dom.quickDialog.open && state.ui.quickViewId) {
       renderQuickViewDialog();
     }
@@ -4004,7 +4180,7 @@
           '<span><strong>' +
           escapeHtml(pluralize(inBag, 'unit', 'units')) +
           '</strong> in your bag.</span>' +
-          '<a href="?view=cart" class="text-link">Open bag &rarr;</a>' +
+          '<a href="/?view=cart" class="text-link">Open bag &rarr;</a>' +
           '</div>'
         : '') +
       '<div class="quick-dialog__footer">' +
@@ -4618,12 +4794,64 @@
         return;
       }
 
-      if (action === 'order-pay' || action === 'order-cancel' || action === 'order-refund') {
+      if (
+        action === 'order-pay' ||
+        action === 'order-cancel' ||
+        action === 'order-refund' ||
+        action === 'order-ship' ||
+        action === 'order-deliver'
+      ) {
         ev.preventDefault();
         if (state.orderDetail.order && state.orderDetail.order.id != null) {
           const verb = action.replace('order-', '');
           runOrderLifecycleAction(state.orderDetail.order.id, verb);
         }
+        return;
+      }
+
+      if (action === 'order-ask-copilot') {
+        ev.preventDefault();
+        if (state.orderDetail.order && state.orderDetail.order.id != null) {
+          const ord = state.orderDetail.order;
+          const copEv = new CustomEvent('sightcart:open-copilot', {
+            bubbles: true,
+            cancelable: true,
+            detail: { orderId: ord.id, policyVersion: ord.policy_version || 'v2.0' },
+          });
+          const notCancelled = window.dispatchEvent(copEv);
+          if (notCancelled && !window.__sightcartCopilotMounted) {
+            showToast(
+              'Copilot bound to order ' + ord.id + ' (' + (ord.policy_version || 'v2.0') + '). Activates in Plan 2.',
+              { tone: 'info' }
+            );
+          }
+        }
+        return;
+      }
+
+      if (action === 'order-start-return') {
+        ev.preventDefault();
+        if (state.orderDetail.order && state.orderDetail.order.id != null) {
+          const ord = state.orderDetail.order;
+          const retEv = new CustomEvent('sightcart:open-returns', {
+            bubbles: true,
+            cancelable: true,
+            detail: { orderId: ord.id, order: ord },
+          });
+          const notCancelled = window.dispatchEvent(retEv);
+          if (notCancelled && !window.__sightcartReturnsMounted) {
+            showToast(
+              'Return workflow queued for order ' + ord.id + '. Activates in Plan 3.',
+              { tone: 'info' }
+            );
+          }
+        }
+        return;
+      }
+
+      if (action === 'open-auth-modal') {
+        ev.preventDefault();
+        openAuthDialog('signin');
         return;
       }
     }
@@ -4671,9 +4899,7 @@
     if (resolved.origin !== window.location.origin) {
       return;
     }
-    const normResolvedPath = resolved.pathname.replace(/\/index\.html$/i, '/');
-    const normCurrentPath = window.location.pathname.replace(/\/index\.html$/i, '/');
-    if (normResolvedPath !== normCurrentPath) {
+    if (!isSpaPathname(resolved.pathname)) {
       return;
     }
 
@@ -4796,13 +5022,70 @@
     enterRoute(route, { scrollTop: false, focusMain: false });
   });
 
+  if (dom.copilotBtn) {
+    dom.copilotBtn.addEventListener('click', function () {
+      const detail =
+        state.route.view === 'product' && state.productDetail.product
+          ? {
+              source: 'header',
+              slug: state.productDetail.product.slug,
+              productId: state.productDetail.product.id,
+              title: state.productDetail.product.title,
+            }
+          : state.route.view === 'order' && state.orderDetail.order
+            ? {
+                source: 'header',
+                orderId: state.orderDetail.order.id,
+                policyVersion: state.orderDetail.order.policy_version || 'v2.0',
+              }
+            : { source: 'header' };
+      const copEv = new CustomEvent('sightcart:open-copilot', {
+        bubbles: true,
+        cancelable: true,
+        detail: detail,
+      });
+      const notCancelled = window.dispatchEvent(copEv);
+      if (notCancelled && !window.__sightcartCopilotMounted) {
+        showToast('Product & Policy Copilot drawer activates in Plan 2.', { tone: 'info' });
+      }
+    });
+  }
+
+  window.addEventListener('sightcart:session-changed', function () {
+    if (state.orders.abortController) state.orders.abortController.abort();
+    if (state.orderDetail.abortController) state.orderDetail.abortController.abort();
+    state.orders.list = [];
+    state.orders.loaded = false;
+    state.orderDetail.order = null;
+    loadCart();
+    if (state.route.view === 'orders') {
+      loadOrders();
+    } else if (state.route.view === 'order') {
+      loadOrderDetail(state.route.id, false);
+    } else if (state.route.view === 'profile' || state.route.view === 'ops') {
+      render();
+    }
+  });
+
   // Bootstrap initial app state
   function init() {
+    initAuthDialog({ showToast: showToast });
+    bootstrapSession()
+      .then(function () {
+        if (state.route.view === 'order' || state.route.view === 'profile' || state.route.view === 'ops') {
+          render();
+        }
+      })
+      .catch(function () {
+        return null;
+      });
     const initialRoute = parseRouteFromUrl(window.location.href);
-    window.history.replaceState({ route: initialRoute }, '', buildRouteUrl(initialRoute));
+    const keepUrl = /^\/store\/p\//i.test(window.location.pathname)
+      ? window.location.pathname
+      : buildRouteUrl(initialRoute);
+    window.history.replaceState({ route: initialRoute }, '', keepUrl);
     loadCart();
     enterRoute(initialRoute, { scrollTop: false, focusMain: false });
   }
 
   init();
-})();

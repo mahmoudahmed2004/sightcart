@@ -1,39 +1,42 @@
 # Sightcart
 
-**Visual & Hybrid AI Product Discovery Storefront** — upload any room or product photo, refine matches with natural language, explore smart recommendations, and test atomic sandbox commerce over a 250-object local catalog across 13 departments.
+**Unified Agentic AI Commerce Platform** — visual & hybrid product discovery over a 250-SKU local catalog across 13 departments, server-backed auth & versioned transactional commerce (`v1.0` / `v2.0`), `SecurityGate`-protected Hybrid RAG Copilot, and crash-safe LangGraph HITL returns with `SigLIP 2` defect/spoof evidence triage, `PairRankers.similar` Smart Exchanges, and a Merchant `?view=ops` Console.
 
 ![Sightcart Desktop Storefront](docs/preview-home.webp)
 
 ---
 
-## What Problems Sightcart Solves
+## Unified 3-Pillar Architecture
 
-| Challenge | How Sightcart Solves It |
-|---|---|
-| **Hard to describe visual design in words** | One-click **Photo Search Popup** (`<dialog>`) over the storefront lets shoppers drop, upload, or paste (`Ctrl+V`) any photo and immediately retrieve exact or visually similar SKUs via **SigLIP 2 + a 30k-trained metric adapter**. |
-| **Pure photo search ignores constraints (color, material, department)** | **Hybrid Photo + Text Reciprocal Rank Fusion (RRF)** merges visual similarity with text reranking so queries like *"navy velvet"* or *"brass lamp"* steer visual results cleanly. |
-| **Keyword search misses intent; vector search misses exact SKU tokens** | **Hybrid Retrieval (`BM25` + `IBM Granite` embeddings)** stored in Qdrant, followed by a trained **LightGBM LambdaRank** reranker. |
-| **Generic related-item carousels** | Dual **LightGBM Pair Rankers** score product pairs separately for **"Similar silhouettes"** and **"Complements & pairings"** with rule-checked compatibility. |
-| **Inventory race conditions & duplicate checkout orders** | **Atomic SQLite transactions** reserve stock safely, isolate guest sessions by cookie, make retries idempotent via `request_id`, and handle Pay / Cancel / Refund transitions cleanly. |
-| **Cramped, static catalog UI** | Architectural studio UI with enlarged seamless `1:1` product imagery, **Large / Grid / Detailed** view switcher, Quick View modal, native SPA **View Transitions**, and responsive layouts down to `320px`. |
+| Pillar | Capabilities & Components | Key Modules |
+|---|---|---|
+| **1. Visual Storefront, Auth & Commerce v2** | Frozen **SigLIP 2 Base** + 30k ABO metric adapter (`visual.py`), hybrid `BM25` + `IBM Granite` Qdrant catalog search + **LightGBM LambdaRank**, dual **LightGBM Pair Rankers** (`v2-similar.txt`, `v2-complements.txt`), `scrypt` auth & dual-profile CSRF, atomic guest-to-user cart & order merge, immutable `v1.0` / `v2.0` policy contract across 13 collections, normalized `order_items`, Profile Hub (`?view=profile`), and local-gallery Rich PDP (`?view=product&slug=...`). | [`server.py`](server.py) · [`auth.py`](auth.py) · [`commerce.py`](commerce.py) · [`policy_catalog.py`](policy_catalog.py) · [`visual.py`](visual.py) |
+| **2. `SecurityGate` & Versioned Hybrid RAG Copilot** | Deterministic PII/secret redaction (Luhn cards, IBAN mod-97, emails, phones, street addresses, API tokens/URIs) + `450/64` overlapping-window prompt injection scanner (`ai/security_gate.py`), structure-aware Markdown chunking (`ai/chunker.py`), dual-Qdrant (`artifacts/knowledge-index`) hybrid retrieval + `FlashRank` ONNX reranking locked to `order.policy_version`, `$0` LLM failover (`Groq -> Gemini Flash -> opt-in Ollama -> DeterministicMock`), citation & `0%`-leakage post-verifier, and interactive Copilot drawer (`web/js/copilot-drawer.js`). | [`ai/security_gate.py`](ai/security_gate.py) · [`ai/knowledge_index.py`](ai/knowledge_index.py) · [`ai/copilot.py`](ai/copilot.py) · [`ai/routes.py`](ai/routes.py) |
+| **3. Crash-Safe HITL Returns, `SigLIP 2` Triage & `/ops` Console** | `LangGraph` `StateGraph` (`durability="sync"`, `version="v2"`, `interrupt()`) persisted in `artifacts/returns-checkpoints.sqlite3` under `graph_lock`, `(thread_id, client_message_id)` turn receipts, ledger-first `decisions` lookup (`duplicate_noop` on post-commit crash replay), calibrated `SigLIP 2` SKU/catalog-spoof verification + EXIF-stripped private vault (`artifacts/evidence-vault/`), `PairRankers.similar` Smart Exchanges waiving `v2.0`'s 10% open-box electronics fee, atomic `refund_ledger` / `store_credit_ledger` / `damaged_stock` quarantine, Guided Return Drawer (`web/js/returns-drawer.js`), and Merchant Console (`?view=ops`, `web/js/ops-view.js`). | [`returns/policy_engine.py`](returns/policy_engine.py) · [`returns/evidence.py`](returns/evidence.py) · [`returns/exchange.py`](returns/exchange.py) · [`returns/graph.py`](returns/graph.py) · [`returns/runtime.py`](returns/runtime.py) · [`returns/routes.py`](returns/routes.py) |
+
+### SQLite Separation & Memory Envelope
+
+- `artifacts/store.sqlite3`: Owns all auth, cart, order, return case, evidence metadata, turn receipt, decision, ledger, and `damaged_stock` quarantine state (`commerce_write_lock`). Automatically selects rollback journal (`DELETE`) on SQLite `< 3.51.3` (such as Windows Python 3.11.9's bundled SQLite `3.45.1`) and `WAL` on SQLite `>= 3.51.3` unless `SIGHTCART_FORCE_WAL=1`.
+- `artifacts/returns-checkpoints.sqlite3`: Dedicated `LangGraph` `SqliteSaver` database serialized behind `graph_lock` inside `asyncio.to_thread()`. Commerce `BEGIN IMMEDIATE` locks never wait on graph, vision, or LLM calls.
+- Set `SIGHTCART_EAGER_VISION=0` to defer loading the `SigLIP 2` PyTorch encoder until the first photo search or defect upload, keeping baseline RSS well below `2.5 GB`.
 
 ---
 
-## AI & ML Models Architecture
+## Sandbox Demo Personas
 
-Sightcart combines **six specialized AI/ML components** across visual retrieval, semantic text search, learning-to-rank, and product recommendations:
+Start the server with `SIGHTCART_DEMO_MODE=1` to enable persona switching (`POST /api/auth/demo-switch`) and sandbox fulfillment progression (`ship` -> `deliver`). All demo accounts share the sandbox password `SightcartDemo!2026`:
 
-| Component | Model / Algorithm | Role in Sightcart | Source |
+| Persona | Email | Role | Seeded Sandbox Scenario |
 |---|---|---|---|
-| **Visual Encoder** | **Google SigLIP 2 Base** (`google/siglip2-base-patch16-224`) | Frozen 768-dim vision backbone encoding catalog SKUs and user query photos (`visual.py`), paired with SHA-256 pixel-hash exact-match detection. | [`visual.py`](visual.py) · [`vendor/framefind/weights.py`](vendor/framefind/weights.py) |
-| **Visual Metric Adapter** | **Trained Diagonal Contrastive Metric** (`models/visual-adapter.npz`) | Trained on **30,000 deduplicated Amazon Berkeley Objects (ABO)** multi-view images (NVIDIA L4, symmetric contrastive loss) to project frozen SigLIP 2 embeddings with zero extra inference pass. | [`scripts/train_retrieval.py`](scripts/train_retrieval.py) · [`docs/training.md`](docs/training.md) |
-| **Dense Text Encoder** | **IBM Granite Embedding Small English R2** (`ibm-granite/granite-embedding-small-english-r2`, FastEmbed ONNX) | Generates 384-dim semantic text vectors indexed in **Qdrant** for intent-aware catalog retrieval. | [`vendor/product_reranker/store.py`](vendor/product_reranker/store.py) |
-| **Sparse Lexical Retrieval** | **BM25** (`Qdrant/bm25` + Snowball Stemmer) | Captures exact brand names, materials, dimensions, and SKU keywords alongside Granite vectors. | [`vendor/product_reranker/store.py`](vendor/product_reranker/store.py) |
-| **Search Reranker** | **LightGBM LambdaRank** (`models/ranker.txt`) | Learning-to-rank gradient boosted trees (`ndcg@10`) re-ordering hybrid BM25 + Granite text candidates. | [`vendor/product_reranker/model.py`](vendor/product_reranker/model.py) |
-| **Product Pair Recommendations** | **Dual LightGBM Pair Rankers** (`models/v2-similar.txt`, `models/v2-complements.txt`) | 10-feature pair rankers (char-trigram cosine, Jaccard, title/description coverage, brand match, accessory signals) powering *Similar silhouettes* and *Complements & pairings*. | [`vendor/product_reranker/relations.py`](vendor/product_reranker/relations.py) |
-| **Multimodal Fusion** | **Reciprocal Rank Fusion (RRF)** | Combines visual similarity rankings with text reranker rankings (`1/(60 + r_visual) + 1/(60 + r_text)`) for photo + text queries. | [`server.py`](server.py) |
+| **Ava Lin** | `ava@sightcart.demo` | `customer` | Delivered `v1.0` audio order (`0%` fee, `30d` window, `$200` auto-cap), delivered `v2.0` high-value (`>$150`) order, saved addresses, Visa token, and `\$15.00` store credit. |
+| **Liam Vance** | `liam@sightcart.demo` | `customer` | `prior_returns_90d = 3` (triggers `high_return_frequency` HITL escalation) + delivered `v2.0` workspace order. |
+| **Morgan Reyes** | `ops@sightcart.demo` | `ops_reviewer` | Merchant Operations Reviewer with access to `?view=ops`, `/api/ops/*`, side-by-side evidence comparator, quarantine receive controls, and `Reload Runtime`. |
 
-### Visual Retrieval Evaluation (30k ABO Colab Run)
+---
+
+## Benchmarks & Measured Results
+
+### 1. Visual Retrieval (30k ABO Colab Evaluation)
 
 Evaluated on **1,301 held-out multi-view queries** against a **299-SKU gallery** ([full metrics](docs/retrieval-30k-metrics.json)):
 
@@ -42,6 +45,23 @@ Evaluated on **1,301 held-out multi-view queries** against a **299-SKU gallery**
 | **Recall@1** | 71.18% | **74.40%** | +3.22% |
 | **Recall@5** | 84.63% | **87.78%** | +3.15% |
 | **MRR** | 0.7767 | **0.8036** | +0.0269 |
+
+### 2. 5-Stage Offline RAG Ablation (40 Curated Queries)
+
+Measured via `scripts/eval_rag_ablation.py` ([report](docs/rag-ablation-report.json)):
+
+| Stage | MRR | Cross-Version Leakage | Citation Validity | Abstention Accuracy | Security Block Rate |
+|---|---:|---:|---:|---:|---:|
+| `bm25_only` | 0.7363 | 1.0000 | 0.6481 | 0.0000 | 0.0000 |
+| `dense_only` | 0.6324 | 1.0000 | 0.6466 | 0.0000 | 0.0000 |
+| `hybrid_rrf` | 0.7230 | 1.0000 | 0.6239 | 0.0000 | 0.0000 |
+| `hybrid_flashrank` | 0.7510 | 1.0000 | 0.6818 | 0.0000 | 0.0000 |
+| **`full_versioned_verified`** | **0.9706** | **0.0000** | **1.0000** | **0.8333** | **1.0000** |
+
+### 3. Returns Reliability: Suite A (Chaos & Hard-Kill) & Suite B (`tau2-bench` `pass^k`)
+
+- **Suite A (`scripts/eval_returns_suite_a.py`, 30 scenarios)** ([report](docs/returns-chaos-report.json)): **`30/30` passed (`100%`)**, including real subprocess `TerminateProcess` / `SIGKILL` crashes mid-interrupt and post-commit/pre-checkpoint (`duplicate_noop` replay with `0` duplicate ledger writes), concurrent approval/rejection `409` races, replacement stock-out blocks, catalog photo spoof detection, `v1.0`/`v2.0` boundaries, and prompt injection blocks.
+- **Suite B (`scripts/eval_returns_tau2.py`, 16 multi-turn tasks × 4 trials)** ([report](docs/returns-tau2-report.json)): **`pass^1 = 1.0000`**, **`pass^2 = 1.0000`**, **`pass^3 = 1.0000`**, **`pass^4 = 1.0000`**.
 
 ---
 
@@ -68,22 +88,44 @@ Evaluated on **1,301 held-out multi-view queries** against a **299-SKU gallery**
 
 ## Quick Start (Local)
 
-Requires **Python 3.11+**. Large downloaded weights, Qdrant indexes, SQLite databases, and catalog images are generated locally inside `artifacts/` (excluded from Git via `.gitignore`):
+Requires **Python 3.11 or 3.12**. Downloaded weights, Qdrant indexes, SQLite databases, evidence vault files, and catalog images live under `artifacts/` (excluded from Git via `.gitignore`):
 
 ```powershell
 python -m venv .venv
-.venv/Scripts/python.exe -m pip install -r requirements.txt
-.venv/Scripts/python.exe -m vendor.framefind.weights siglip2 --root artifacts
-.venv/Scripts/python.exe -m scripts.prepare_preview
-.venv/Scripts/python.exe -m uvicorn server:app --host 127.0.0.1 --port 8791
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+.venv\Scripts\python.exe -m vendor.framefind.weights siglip2 --root artifacts
+.venv\Scripts\python.exe -m scripts.prepare_preview
+$env:SIGHTCART_DEMO_MODE = "1"
+$env:SIGHTCART_EAGER_VISION = "0"
+.venv\Scripts\python.exe -m uvicorn server:app --host 127.0.0.1 --port 8791
 ```
 
-Open **[http://127.0.0.1:8791](http://127.0.0.1:8791)** (storefront) or **[http://127.0.0.1:8791/docs](http://127.0.0.1:8791/docs)** (FastAPI OpenAPI docs).
+Open **[http://127.0.0.1:8791](http://127.0.0.1:8791)** (storefront), **[http://127.0.0.1:8791/?view=profile](http://127.0.0.1:8791/?view=profile)** (Profile Hub), **[http://127.0.0.1:8791/ops](http://127.0.0.1:8791/ops)** (Merchant Operations Console), or **[http://127.0.0.1:8791/docs](http://127.0.0.1:8791/docs)** (OpenAPI docs).
 
-Run the end-to-end HTTP + visual search + concurrency smoke test:
+---
+
+## Test, Lint & Benchmark Commands
 
 ```powershell
-.venv/Scripts/python.exe -m scripts.smoke --photo
+# Full offline unit, API, crash-replay, and SPA test suite
+$env:SIGHTCART_EAGER_VISION = "0"
+.venv\Scripts\python.exe -m pytest -p no:cacheprovider -v
+
+# Ruff lint across all platform modules, evals, and tests
+.venv\Scripts\ruff.exe check policy_catalog.py auth.py commerce.py demo_seed.py visual.py server.py ai returns scripts tests
+
+# Native ES module syntax validation across all frontend JS files
+Get-ChildItem web\app.js, web\js\*.js | ForEach-Object { Get-Content $_.FullName -Raw | node.exe --input-type=module --check }
+
+# Offline 5-stage RAG ablation gate
+.venv\Scripts\python.exe scripts\eval_rag_ablation.py
+
+# Plan 3 Suite A (30 chaos / hard-kill / race scenarios) & Suite B (16 x 4 tau2-bench pass^k)
+.venv\Scripts\python.exe scripts\eval_returns_suite_a.py
+.venv\Scripts\python.exe scripts\eval_returns_tau2.py
+
+# End-to-end HTTP + visual search + concurrency smoke test (against running loopback server)
+.venv\Scripts\python.exe -m scripts.smoke --base http://127.0.0.1:8791 --photo
 ```
 
 ---
@@ -92,22 +134,25 @@ Run the end-to-end HTTP + visual search + concurrency smoke test:
 
 ```text
 sightcart/
-├── server.py                  # FastAPI storefront, visual-search RRF & commerce endpoints
-├── visual.py                  # Frozen SigLIP 2 encoder, metric adapter projection & vector index
-├── commerce.py                # Atomic SQLite cart, inventory reservation & idempotent checkout
-├── web/                       # Vanilla HTML/CSS/JS SPA (View Transitions, <dialog> modals)
-├── models/                    # Lightweight trained LightGBM rankers & 30k visual adapter (.npz)
-├── vendor/
-│   ├── framefind/             # Pinned vision backbone loader & batched image encoder
-│   └── product_reranker/      # Qdrant hybrid BM25 + Granite store, LambdaRank & pair rankers
-├── scripts/                   # Catalog prep, visual adapter trainer & smoke tests
-├── notebooks/                 # Self-contained Colab L4 notebook (30k ABO training run)
-└── docs/                      # Architecture plan, brand identity, training metrics & previews
+├── server.py                  # FastAPI storefront, visual-search RRF & router composition
+├── auth.py                    # scrypt accounts, opaque sessions, dual-profile CSRF & RBAC
+├── commerce.py                # SQLite v2 orders, guest merge, ledger, quarantine & receipts
+├── policy_catalog.py          # Immutable v1.0 / v2.0 13-collection return & fee contract
+├── visual.py                  # SigLIP 2 encoder, 30k metric adapter & SKU spoof/match triage
+├── demo_seed.py               # Offline seeder for Ava, Liam, and Ops demo accounts
+├── ai/                        # SecurityGate, Markdown chunker, Dual-Qdrant RAG, Copilot & /api/ai/*
+├── returns/                   # Strict schemas, policy_engine, EvidenceVault, Smart Exchange, LangGraph & /api/returns/* + /api/ops/*
+├── web/                       # Vanilla HTML/CSS/ES-Module SPA (Catalog, Profile, PDP, Copilot, Returns, Ops)
+├── models/                    # Trained LightGBM rankers, pair rankers & 30k visual adapter (.npz)
+├── vendor/                    # Pinned SigLIP 2 framefind encoder & Qdrant/LightGBM product_reranker
+├── scripts/                   # Prep, smoke, RAG ablation, Suite A chaos, Suite B tau2 & CI eval gates
+├── tests/                     # Unit, API, crash-replay, security & SPA tests (Plan 1 + 2 + 3)
+└── docs/                      # Architecture specs, brand identity, benchmark JSON reports & previews
 ```
 
 ---
 
 ## Attribution & Docs
 
-- [Product, model & commerce plan](docs/plan.md) · [Training & metrics](docs/training.md) · [Brand identity](docs/identity.md) · [Photo credits](docs/photo-credits.md)
+- [Platform requirements](docs/platform-requirements.md) · [System architecture](docs/platform-architecture.md) · [Training & metrics](docs/training.md) · [Brand identity](docs/identity.md) · [Photo credits](docs/photo-credits.md)
 - Catalog uses 101 items from [Amazon Berkeley Objects](https://registry.opendata.aws/amazon-berkeley-objects/) (CC BY 4.0) and 149 development fixtures from Assembly's DummyJSON catalog. Prices, stock, and payments are simulated for sandbox testing.

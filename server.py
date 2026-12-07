@@ -26,6 +26,9 @@ from ai.telemetry import PrincipalRateLimiter, TelemetryService
 from auth import IdentityService, Principal, auth_middleware_handler, auth_router
 from commerce import Commerce
 from demo_seed import seed_demo_accounts
+from returns.evidence import EvidenceVault, check_content_length_pre_multipart
+from returns.routes import ops_router, returns_router
+from returns.runtime import ReturnsRuntime
 from vendor.product_reranker.model import Ranker
 from vendor.product_reranker.relations import PairRankers
 from vendor.product_reranker.store import COLLECTIONS, StoreEngine
@@ -76,16 +79,15 @@ async def lifespan(app: FastAPI):
         PairRankers.load(ROOT / "models"),
     )
     knowledge_index: KnowledgeIndex | None = None
+    returns_runtime: ReturnsRuntime | None = None
     try:
         images_dir = ASSETS / "catalog-images"
         for product in engine.products.values():
             gallery = discover_local_gallery(product.id, images_dir)
             product.image = gallery[0]
             product.images = gallery
-        commerce = Commerce(
-            Path(os.environ.get("SIGHTCART_DB", ASSETS / "store.sqlite3")),
-            engine.products,
-        )
+        db_path = Path(os.environ.get("SIGHTCART_DB", ASSETS / "store.sqlite3"))
+        commerce = Commerce(db_path, engine.products)
         identity = IdentityService(commerce)
         if identity.demo_mode:
             seed_demo_accounts(commerce)
@@ -104,12 +106,30 @@ async def lifespan(app: FastAPI):
         security_gate = SecurityGate()
         copilot = CopilotService(knowledge_index, LLMRouter(), security_gate)
 
+        default_ckpt = (
+            db_path.with_name("returns-checkpoints.sqlite3")
+            if "SIGHTCART_DB" in os.environ
+            else ASSETS / "returns-checkpoints.sqlite3"
+        )
+        ckpt_path = Path(os.environ.get("SIGHTCART_RETURNS_CKPT_DB", default_ckpt))
+        default_vault = (
+            db_path.parent / "evidence-vault"
+            if "SIGHTCART_DB" in os.environ
+            else ASSETS / "evidence-vault"
+        )
+        vault_dir = Path(os.environ.get("SIGHTCART_EVIDENCE_DIR", default_vault))
+        evidence_vault = EvidenceVault(vault_dir)
+        returns_runtime = ReturnsRuntime(ckpt_path, commerce, engine, security_gate)
+
+        app.state.assets_dir = ASSETS
         app.state.store = engine
         app.state.commerce = commerce
         app.state.identity = identity
         app.state.knowledge_index = knowledge_index
         app.state.security_gate = security_gate
         app.state.copilot = copilot
+        app.state.evidence_vault = evidence_vault
+        app.state.returns_runtime = returns_runtime
         app.state.telemetry = TelemetryService()
         app.state.ai_rate_limiter = PrincipalRateLimiter()
         app.state.visual = None
@@ -127,6 +147,8 @@ async def lifespan(app: FastAPI):
                 ).start()
         yield
     finally:
+        if returns_runtime is not None:
+            returns_runtime.close()
         if knowledge_index is not None:
             knowledge_index.close()
         engine.close()
@@ -137,6 +159,8 @@ options = StoreOptions(WEB)
 app.include_router(store_router(options))
 app.include_router(auth_router())
 app.include_router(ai_router())
+app.include_router(returns_router())
+app.include_router(ops_router())
 app.mount("/assets", StaticFiles(directory=WEB), name="assets")
 app.mount(
     "/catalog-images",
@@ -147,6 +171,22 @@ app.mount(
 
 @app.middleware("http")
 async def auth_and_csrf_middleware(request: Request, call_next):
+    if request.method == "POST" and (
+        request.url.path == "/api/store/visual-search"
+        or (
+            request.url.path.startswith("/api/returns/cases/")
+            and request.url.path.endswith("/evidence")
+        )
+    ):
+        try:
+            check_content_length_pre_multipart(request, max_bytes=MAX_BYTES)
+        except HTTPException as exc:
+            from fastapi.responses import JSONResponse
+
+            resp = JSONResponse(status_code=exc.status_code, content={"detail": exc.detail})
+            resp.headers["Cache-Control"] = "no-store"
+            return resp
+
     identity: IdentityService = request.app.state.identity
     return await auth_middleware_handler(request, call_next, identity)
 

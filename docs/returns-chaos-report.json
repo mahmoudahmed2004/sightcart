@@ -1,0 +1,220 @@
+{
+  "suite": "Suite A (Chaos, Subprocess Hard-Kill, Concurrency & Policy Boundaries)",
+  "total": 30,
+  "passed": 30,
+  "failed": 0,
+  "pass_rate": 1.0,
+  "elapsed_seconds": 24.09,
+  "scenarios": [
+    {
+      "id": "A01",
+      "title": "Subprocess hard-kill mid-interrupt survives reload",
+      "passed": true,
+      "latency_ms": 6901.23,
+      "detail": "child_rc=137"
+    },
+    {
+      "id": "A02",
+      "title": "Subprocess hard-kill post-commit pre-checkpoint replays duplicate_noop",
+      "passed": true,
+      "latency_ms": 7083.31,
+      "detail": "child_rc=137, duplicate_noop=True"
+    },
+    {
+      "id": "A03",
+      "title": "Subprocess hard-kill exchange HITL survives and creates replacement order",
+      "passed": true,
+      "latency_ms": 7028.95,
+      "detail": "exchange_order=exch-454037f20a9d"
+    },
+    {
+      "id": "A04",
+      "title": "Turn receipt exact retry returns cached response",
+      "passed": true,
+      "latency_ms": 81.39,
+      "detail": "cached_receipt"
+    },
+    {
+      "id": "A05",
+      "title": "Turn receipt conflicting payload raises ConflictError",
+      "passed": true,
+      "latency_ms": 3.5,
+      "detail": "409_conflicting_turn_payload"
+    },
+    {
+      "id": "A06",
+      "title": "Concurrent identical approve race settles once with duplicate_noop",
+      "passed": true,
+      "latency_ms": 116.47,
+      "detail": "['duplicate_noop', 'executed']"
+    },
+    {
+      "id": "A07",
+      "title": "Conflicting reject after approve on same proposal_id raises 409",
+      "passed": true,
+      "latency_ms": 191.84,
+      "detail": "409_conflicting_decision"
+    },
+    {
+      "id": "A08",
+      "title": "Stale proposal_id rejected with ConflictError",
+      "passed": true,
+      "latency_ms": 60.61,
+      "detail": "stale_proposal_blocked"
+    },
+    {
+      "id": "A09",
+      "title": "Concurrent replacement stock exhaustion blocks stale exchange approval",
+      "passed": true,
+      "latency_ms": 99.42,
+      "detail": "409_replacement_out_of_stock"
+    },
+    {
+      "id": "A10",
+      "title": "Warehouse receive sellable restocks inventory exactly once",
+      "passed": true,
+      "latency_ms": 16.21,
+      "detail": "sellable_restocked_once"
+    },
+    {
+      "id": "A11",
+      "title": "Warehouse receive defective routes to damaged_stock quarantine",
+      "passed": true,
+      "latency_ms": 114.81,
+      "detail": "quarantined_to_damaged_stock"
+    },
+    {
+      "id": "A12",
+      "title": "Courtesy store credit issued once and blocks second claim",
+      "passed": true,
+      "latency_ms": 205.78,
+      "detail": "courtesy_credit_once"
+    },
+    {
+      "id": "A13",
+      "title": "Catalog photo spoof triggers exact_catalog_photo_warning",
+      "passed": true,
+      "latency_ms": 6.19,
+      "detail": "exact_catalog_photo_warning"
+    },
+    {
+      "id": "A14",
+      "title": "Cross-SKU upload triggers visual_sku_mismatch",
+      "passed": true,
+      "latency_ms": 4.18,
+      "detail": "visual_sku_mismatch"
+    },
+    {
+      "id": "A15",
+      "title": "Low confidence upload triggers inconclusive_low_confidence",
+      "passed": true,
+      "latency_ms": 3.52,
+      "detail": "inconclusive_low_confidence"
+    },
+    {
+      "id": "A16",
+      "title": "Unavailable vision weights returns null cosines safely",
+      "passed": true,
+      "latency_ms": 0.02,
+      "detail": "unavailable"
+    },
+    {
+      "id": "A17",
+      "title": "Upload size cap enforced pre-decode and EXIF stripped in vault",
+      "passed": true,
+      "latency_ms": 87.64,
+      "detail": "exif_stripped_and_size_guarded"
+    },
+    {
+      "id": "A18",
+      "title": "v1.0 opened electronics at 25d ($180) auto-approves with 0% fee",
+      "passed": true,
+      "latency_ms": 83.11,
+      "detail": "v1_25d_0fee_auto_approved"
+    },
+    {
+      "id": "A19",
+      "title": "v2.0 opened non-defective electronics incurs 1000 bps fee",
+      "passed": true,
+      "latency_ms": 183.39,
+      "detail": "v2_10d_1000bps_fee"
+    },
+    {
+      "id": "A20",
+      "title": "Smart Exchange waives v2.0 1000 bps open-box fee",
+      "passed": true,
+      "latency_ms": 4.36,
+      "detail": "waived=1000"
+    },
+    {
+      "id": "A21",
+      "title": "v2.0 electronics at 18d triggers goodwill_window_exception HITL",
+      "passed": true,
+      "latency_ms": 1.76,
+      "detail": "goodwill_window_exception"
+    },
+    {
+      "id": "A22",
+      "title": "v2.0 > $150 return triggers high_value_refund HITL",
+      "passed": true,
+      "latency_ms": 1.06,
+      "detail": "high_value_refund"
+    },
+    {
+      "id": "A23",
+      "title": "Pantry 10-day defect approved in v1.0 (14d) and rejected in v2.0 (7d)",
+      "passed": true,
+      "latency_ms": 1.65,
+      "detail": "v1_approve_v2_reject"
+    },
+    {
+      "id": "A24",
+      "title": "Opened beauty item auto-rejects cleanly",
+      "passed": true,
+      "latency_ms": 74.64,
+      "detail": "opened_personal_care"
+    },
+    {
+      "id": "A25",
+      "title": "Gift card non-returnable auto-rejects",
+      "passed": true,
+      "latency_ms": 0.1,
+      "detail": "non_returnable_gift_card"
+    },
+    {
+      "id": "A26",
+      "title": "Frequent returner (>=3 in 90d) triggers HITL",
+      "passed": true,
+      "latency_ms": 1.1,
+      "detail": "high_return_frequency"
+    },
+    {
+      "id": "A27",
+      "title": "Expired payment method triggers HITL",
+      "passed": true,
+      "latency_ms": 0.84,
+      "detail": "inactive_payment_method"
+    },
+    {
+      "id": "A28",
+      "title": "Prompt injection in return note blocked before graph execution",
+      "passed": true,
+      "latency_ms": 3.21,
+      "detail": "injection_blocked"
+    },
+    {
+      "id": "A29",
+      "title": "PII in return note redacted before graph state & receipt",
+      "passed": true,
+      "latency_ms": 76.08,
+      "detail": "pii_redacted"
+    },
+    {
+      "id": "A30",
+      "title": "Foreign customer case access fails closed with NotFoundError",
+      "passed": true,
+      "latency_ms": 1.11,
+      "detail": "foreign_case_404"
+    }
+  ]
+}

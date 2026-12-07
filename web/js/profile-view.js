@@ -1129,9 +1129,15 @@ export function mountProfileView(root, ctx = {}) {
     root.appendChild(wrap);
   }
 
+  const handleReturnsUpdated = () => {
+    refreshProfile();
+  };
+  window.addEventListener('sightcart:returns-updated', handleReturnsUpdated);
+
   refreshProfile();
 
   return () => {
+    window.removeEventListener('sightcart:returns-updated', handleReturnsUpdated);
     controller.abort();
   };
 }

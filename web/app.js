@@ -1,8 +1,10 @@
 import { apiFetch, profileApi } from '/assets/js/api.js';
 import { initAuthDialog, openAuthDialog } from '/assets/js/auth-drawer.js';
 import { initCopilotDrawer } from '/assets/js/copilot-drawer.js';
+import { mountOpsView } from '/assets/js/ops-view.js';
 import { enhanceProductView } from '/assets/js/product-enhancements.js';
 import { mountProfileView } from '/assets/js/profile-view.js';
+import { initReturnsDrawer } from '/assets/js/returns-drawer.js';
 import { bootstrapSession, getSessionRouteSignal, getSessionState } from '/assets/js/session.js';
 
 let activeViewCleanup = null;
@@ -3995,41 +3997,6 @@ let activePdpCleanup = null;
     }
   }
 
-  function renderOpsPlaceholderView() {
-    const session = getSessionState();
-    const isOps = Boolean(session.authenticated && session.role === 'ops_reviewer');
-    if (!isOps) {
-      return (
-        '<div class="container view-stack">' +
-        '<section class="ops-shell-card">' +
-        '<p class="order-banner__overline">Merchant Operations</p>' +
-        '<h1 class="editorial-title">Operations reviewer access required<span class="accent-dot">.</span></h1>' +
-        '<p class="muted">Sign in as an operations reviewer (such as <code class="mono">ops@sightcart.demo</code> in demo mode) to access the HITL returns queue, evidence comparison, and quarantine ledger.</p>' +
-        '<div class="empty-state__actions">' +
-        '<button type="button" class="btn btn--cobalt" data-action="open-auth-modal">Sign in / Switch persona</button>' +
-        '<a href="/" class="btn btn--outline">Back to catalog</a>' +
-        '</div>' +
-        '</section>' +
-        '</div>'
-      );
-    }
-    return (
-      '<div class="container view-stack">' +
-      '<section class="ops-shell-card">' +
-      '<p class="order-banner__overline">Merchant Operations · ' +
-      escapeHtml(session.user?.email || 'ops_reviewer') +
-      '</p>' +
-      '<h1 class="editorial-title">Operations Console<span class="accent-dot">.</span></h1>' +
-      '<p class="muted">Authenticated as <strong class="mono">ops_reviewer</strong>. The live HITL return queue, SigLIP 2 evidence comparator, and quarantine settlement tables mount here in Plan 3.</p>' +
-      '<div class="empty-state__actions">' +
-      '<a href="/?view=profile" class="btn btn--outline">Open Profile Hub</a>' +
-      '<a href="/" class="btn btn--navy">Return to Storefront</a>' +
-      '</div>' +
-      '</section>' +
-      '</div>'
-    );
-  }
-
   function runRouteCleanups() {
     if (typeof activeViewCleanup === 'function') {
       activeViewCleanup();
@@ -4062,7 +4029,13 @@ let activePdpCleanup = null;
     }
 
     if (v === 'ops') {
-      dom.appRoot.innerHTML = renderOpsPlaceholderView();
+      dom.appRoot.replaceChildren();
+      activeViewCleanup = mountOpsView(dom.appRoot, {
+        navigate: navigate,
+        showToast: showToast,
+        announce: announce,
+        openAuthDialog: openAuthDialog,
+      });
       return;
     }
 
@@ -5072,6 +5045,12 @@ let activePdpCleanup = null;
   function init() {
     initAuthDialog({ showToast: showToast });
     initCopilotDrawer();
+    initReturnsDrawer({ showToast: showToast });
+    window.addEventListener('sightcart:returns-updated', function (ev) {
+      if (state.route.view === 'order' && state.route.id) {
+        loadOrderDetail(state.route.id, false);
+      }
+    });
     bootstrapSession()
       .then(function () {
         if (state.route.view === 'order' || state.route.view === 'profile' || state.route.view === 'ops') {

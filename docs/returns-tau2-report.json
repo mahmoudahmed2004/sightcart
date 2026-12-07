@@ -1,0 +1,174 @@
+{
+  "suite": "Suite B (tau2-bench Multi-Turn Returns & Smart Exchange pass^k)",
+  "tasks_count": 16,
+  "trials_per_task": 4,
+  "metrics": {
+    "pass^1": 1.0,
+    "pass^2": 1.0,
+    "pass^3": 1.0,
+    "pass^4": 1.0
+  },
+  "elapsed_seconds": 31.09,
+  "tasks": [
+    {
+      "id": "T01",
+      "title": "Standard return auto-approve + sellable restock",
+      "trials": 4,
+      "passed_trials": 4,
+      "pass_hat_1": 1.0,
+      "pass_hat_2": 1.0,
+      "pass_hat_3": 1.0,
+      "pass_hat_4": 1.0
+    },
+    {
+      "id": "T02",
+      "title": "v1.0 opened audio 0% fee within 30d/$200 cap",
+      "trials": 4,
+      "passed_trials": 4,
+      "pass_hat_1": 1.0,
+      "pass_hat_2": 1.0,
+      "pass_hat_3": 1.0,
+      "pass_hat_4": 1.0
+    },
+    {
+      "id": "T03",
+      "title": "v2.0 opened audio cash return with 1000 bps fee",
+      "trials": 4,
+      "passed_trials": 4,
+      "pass_hat_1": 1.0,
+      "pass_hat_2": 1.0,
+      "pass_hat_3": 1.0,
+      "pass_hat_4": 1.0
+    },
+    {
+      "id": "T04",
+      "title": "v2.0 Smart Exchange waiving 1000 bps open-box fee",
+      "trials": 4,
+      "passed_trials": 4,
+      "pass_hat_1": 1.0,
+      "pass_hat_2": 1.0,
+      "pass_hat_3": 1.0,
+      "pass_hat_4": 1.0
+    },
+    {
+      "id": "T05",
+      "title": "Multi-turn defect photo clarification -> evidence -> damaged_stock",
+      "trials": 4,
+      "passed_trials": 4,
+      "pass_hat_1": 1.0,
+      "pass_hat_2": 1.0,
+      "pass_hat_3": 1.0,
+      "pass_hat_4": 1.0
+    },
+    {
+      "id": "T06",
+      "title": "Catalog spoof photo warning -> HITL reject",
+      "trials": 4,
+      "passed_trials": 4,
+      "pass_hat_1": 1.0,
+      "pass_hat_2": 1.0,
+      "pass_hat_3": 1.0,
+      "pass_hat_4": 1.0
+    },
+    {
+      "id": "T07",
+      "title": "Visual SKU mismatch -> HITL approve",
+      "trials": 4,
+      "passed_trials": 4,
+      "pass_hat_1": 1.0,
+      "pass_hat_2": 1.0,
+      "pass_hat_3": 1.0,
+      "pass_hat_4": 1.0
+    },
+    {
+      "id": "T08",
+      "title": "High-value v2.0 (>$150) HITL partial override",
+      "trials": 4,
+      "passed_trials": 4,
+      "pass_hat_1": 1.0,
+      "pass_hat_2": 1.0,
+      "pass_hat_3": 1.0,
+      "pass_hat_4": 1.0
+    },
+    {
+      "id": "T09",
+      "title": "v2.0 goodwill window exception (18d) -> HITL approve",
+      "trials": 4,
+      "passed_trials": 4,
+      "pass_hat_1": 1.0,
+      "pass_hat_2": 1.0,
+      "pass_hat_3": 1.0,
+      "pass_hat_4": 1.0
+    },
+    {
+      "id": "T10",
+      "title": "Frequent returner (>=3 in 90d) -> HITL approve",
+      "trials": 4,
+      "passed_trials": 4,
+      "pass_hat_1": 1.0,
+      "pass_hat_2": 1.0,
+      "pass_hat_3": 1.0,
+      "pass_hat_4": 1.0
+    },
+    {
+      "id": "T11",
+      "title": "Expired payment method -> HITL approve",
+      "trials": 4,
+      "passed_trials": 4,
+      "pass_hat_1": 1.0,
+      "pass_hat_2": 1.0,
+      "pass_hat_3": 1.0,
+      "pass_hat_4": 1.0
+    },
+    {
+      "id": "T12",
+      "title": "Courtesy credit settlement to store_credit_ledger",
+      "trials": 4,
+      "passed_trials": 4,
+      "pass_hat_1": 1.0,
+      "pass_hat_2": 1.0,
+      "pass_hat_3": 1.0,
+      "pass_hat_4": 1.0
+    },
+    {
+      "id": "T13",
+      "title": "v1.0 (14d) vs v2.0 (7d) pantry defect boundary",
+      "trials": 4,
+      "passed_trials": 4,
+      "pass_hat_1": 1.0,
+      "pass_hat_2": 1.0,
+      "pass_hat_3": 1.0,
+      "pass_hat_4": 1.0
+    },
+    {
+      "id": "T14",
+      "title": "Opened personal care hard auto-reject",
+      "trials": 4,
+      "passed_trials": 4,
+      "pass_hat_1": 1.0,
+      "pass_hat_2": 1.0,
+      "pass_hat_3": 1.0,
+      "pass_hat_4": 1.0
+    },
+    {
+      "id": "T15",
+      "title": "Shipped in-transit clarify + pending order cancel",
+      "trials": 4,
+      "passed_trials": 4,
+      "pass_hat_1": 1.0,
+      "pass_hat_2": 1.0,
+      "pass_hat_3": 1.0,
+      "pass_hat_4": 1.0
+    },
+    {
+      "id": "T16",
+      "title": "Injection block + PII redaction + runtime reload survival",
+      "trials": 4,
+      "passed_trials": 4,
+      "pass_hat_1": 1.0,
+      "pass_hat_2": 1.0,
+      "pass_hat_3": 1.0,
+      "pass_hat_4": 1.0
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+.about-view.view-stack { gap: 30px; }
+
+.about-hero {
+  padding: clamp(26px, 5vw, 64px);
+  border-radius: var(--radius-lg);
+  background: var(--navy-deep);
+  color: var(--white);
+}
+
+.about-view .about-hero__title { color: inherit; }
+
+.about-hero__lead {
+  max-inline-size: 62ch;
+  margin-block: 16px 24px;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  color: var(--navy-body);
+}
+
+.about-actions,
+.about-grid,
+.about-notices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.about-section__title {
+  margin: 0 0 14px;
+  font-size: 1.4rem;
+}
+
+.about-card,
+.about-notice {
+  flex: 1 1 240px;
+  padding: 22px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+.about-card__kicker {
+  margin: 0 0 8px;
+  color: var(--cobalt-hover);
+  font-weight: 650;
+}
+
+.about-card__title,
+.about-notice__title {
+  margin: 0 0 8px;
+  font-size: 1.05rem;
+}
+
+.about-card__body,
+.about-notice__body {
+  margin: 0;
+  color: var(--graphite);
+  line-height: 1.65;
+}

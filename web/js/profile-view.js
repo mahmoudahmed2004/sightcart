@@ -5,10 +5,12 @@
  * All dynamic data rendered strictly via DOM nodes + textContent.
  */
 
+import { bi, language, locale, statusLabel } from '/assets/js/i18n.js';
 import { apiFetch, profileApi } from '/assets/js/api.js';
 import { getSessionState } from '/assets/js/session.js';
 
-const USD = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+const numberFormat = new Intl.NumberFormat(locale);
+const USD = new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD' });
 
 function formatUsd(cents) {
   const n = Number(cents);
@@ -20,10 +22,18 @@ function formatDate(iso) {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return String(iso);
   try {
-    return new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short' }).format(d);
+    return new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(d);
   } catch (_err) {
-    return d.toLocaleString();
+    return d.toLocaleString(locale);
   }
+}
+
+function formatCreditReason(reason) {
+  if (!reason) return bi('Credit adjustment', 'تعديل الرصيد');
+  if (language === 'en') return reason;
+  if (reason === 'Welcome studio credit') return 'رصيد ترحيبي من المتجر';
+  const compensation = reason.match(/^Courtesy compensation for order (.+)$/);
+  return compensation ? `تعويض عن الطلب ${compensation[1]}` : reason;
 }
 
 function el(tag, className, text) {
@@ -61,7 +71,10 @@ function dispatchCopilot(detail, showToast) {
   const notCancelled = window.dispatchEvent(ev);
   if (notCancelled && !window.__sightcartCopilotMounted && typeof showToast === 'function') {
     showToast(
-      `Copilot context ready (${detail.orderId ? `Order ${detail.orderId}` : 'Account'}). Copilot drawer activates in Plan 2.`,
+      bi(
+        `Copilot context ready (${detail.orderId ? `Order ${detail.orderId}` : 'Account'}). Copilot drawer activates in Plan 2.`,
+        detail.orderId ? `المساعد جاهز للإجابة عن الطلب ${detail.orderId}.` : 'المساعد جاهز للإجابة عن حسابك.'
+      ),
       { tone: 'info' }
     );
   }
@@ -76,7 +89,7 @@ function dispatchReturns(detail, showToast) {
   const notCancelled = window.dispatchEvent(ev);
   if (notCancelled && !window.__sightcartReturnsMounted && typeof showToast === 'function') {
     showToast(
-      `Return workflow queued for order ${detail.orderId}. Guided Return Drawer activates in Plan 3.`,
+      bi(`Return workflow queued for order ${detail.orderId}. Guided Return Drawer activates in Plan 3.`, `تمت تهيئة خطوات الإرجاع للطلب ${detail.orderId}.`),
       { tone: 'info' }
     );
   }
@@ -125,8 +138,8 @@ function setupAccessibleTabs(tablist, tabs, panels, onSelect) {
     if (idx < 0) return;
 
     let nextIdx = -1;
-    if (ev.key === 'ArrowRight') nextIdx = (idx + 1) % tabs.length;
-    else if (ev.key === 'ArrowLeft') nextIdx = (idx - 1 + tabs.length) % tabs.length;
+    if (ev.key === (language === 'ar' ? 'ArrowLeft' : 'ArrowRight')) nextIdx = (idx + 1) % tabs.length;
+    else if (ev.key === (language === 'ar' ? 'ArrowRight' : 'ArrowLeft')) nextIdx = (idx - 1 + tabs.length) % tabs.length;
     else if (ev.key === 'Home') nextIdx = 0;
     else if (ev.key === 'End') nextIdx = tabs.length - 1;
 
@@ -166,30 +179,30 @@ export function mountProfileView(root, ctx = {}) {
     const wrap = el('div', 'container view-stack');
 
     const nav = el('nav', 'breadcrumb');
-    nav.setAttribute('aria-label', 'Breadcrumb');
-    const homeLink = el('a', '', 'Catalog');
+    nav.setAttribute('aria-label', bi('Breadcrumb', 'مسار التنقّل'));
+    const homeLink = el('a', '', bi('Catalog', 'الكتالوج'));
     homeLink.href = '/';
     const sep = el('span', 'breadcrumb__sep', '/');
     sep.setAttribute('aria-hidden', 'true');
-    const cur = el('span', 'breadcrumb__current', 'Profile');
+    const cur = el('span', 'breadcrumb__current', bi('Profile', 'الملف الشخصي'));
     nav.append(homeLink, sep, cur);
 
     const card = el('section', 'empty-state profile-gate');
-    const h1 = el('h1', 'editorial-title', 'Customer Profile Hub.');
+    const h1 = el('h1', 'editorial-title', bi('Customer Profile Hub.', 'الملف الشخصي'));
     const desc = el(
       'p',
       'empty-state__desc',
-      'Sign in or switch to a sandbox demo persona to view your order timelines, saved shipping addresses, payment tokens, store credit ledger, and return cases.'
+      bi('Sign in or switch to a sandbox demo persona to view your order timelines, saved shipping addresses, payment tokens, store credit ledger, and return cases.', 'سجّل الدخول أو بدّل إلى حساب تجريبي للاطّلاع على مراحل طلباتك وعناوين الشحن ووسائل الدفع التجريبية ورصيد المتجر وطلبات الإرجاع.')
     );
     const actions = el('div', 'empty-state__actions');
-    const signBtn = el('button', 'btn btn--cobalt', 'Sign in or pick demo persona');
+    const signBtn = el('button', 'btn btn--cobalt', bi('Sign in or pick demo persona', 'تسجيل الدخول أو اختيار حساب تجريبي'));
     signBtn.type = 'button';
     signBtn.addEventListener('click', () => {
       if (typeof ctx.openAuthDialog === 'function') {
         ctx.openAuthDialog('signin');
       }
     });
-    const backBtn = el('a', 'btn btn--outline', 'Back to catalog');
+    const backBtn = el('a', 'btn btn--outline', bi('Back to catalog', 'العودة إلى الكتالوج'));
     backBtn.href = '/';
     actions.append(signBtn, backBtn);
 
@@ -232,7 +245,7 @@ export function mountProfileView(root, ctx = {}) {
     } catch (err) {
       if (err && err.name === 'AbortError') return;
       loading = false;
-      errorMsg = (err && err.message) || 'Could not load profile.';
+      errorMsg = (err && err.message) || bi('Could not load profile.', 'تعذّر تحميل الملف الشخصي.');
       renderAuthenticated();
     }
   }
@@ -251,10 +264,10 @@ export function mountProfileView(root, ctx = {}) {
 
     const statsGrid = el('div', 'profile-stats');
     const statItems = [
-      { label: 'Total orders', value: String(orders.length), mono: true },
-      { label: 'Store credit', value: formatUsd(creditCents), mono: true },
-      { label: 'Saved addresses', value: String(addresses.length), mono: true },
-      { label: 'Returns (90d)', value: String(priorReturns), mono: true },
+      { label: bi('Total orders', 'إجمالي الطلبات'), value: numberFormat.format(orders.length), mono: true },
+      { label: bi('Store credit', 'رصيد المتجر'), value: formatUsd(creditCents), mono: true },
+      { label: bi('Saved addresses', 'العناوين المحفوظة'), value: numberFormat.format(addresses.length), mono: true },
+      { label: bi('Returns (90d)', 'المرتجعات خلال ٩٠ يومًا'), value: numberFormat.format(priorReturns), mono: true },
     ];
     for (const item of statItems) {
       const card = el('div', 'profile-stat-card');
@@ -268,11 +281,11 @@ export function mountProfileView(root, ctx = {}) {
 
     const ordersHeader = el('div', 'section-header');
     const left = el('div', 'section-header__left');
-    const h2 = el('h2', 'section-title', 'Orders & Fulfillment Timeline');
+    const h2 = el('h2', 'section-title', bi('Orders & Fulfillment Timeline', 'الطلبات ومراحل التوصيل'));
     h2.id = 'profile-orders-caption';
     left.appendChild(h2);
     const right = el('div', 'section-header__right');
-    const refreshBtn = el('button', 'btn btn--outline btn--sm', 'Refresh orders');
+    const refreshBtn = el('button', 'btn btn--outline btn--sm', bi('Refresh orders', 'تحديث الطلبات'));
     refreshBtn.type = 'button';
     refreshBtn.addEventListener('click', () => refreshProfile());
     right.appendChild(refreshBtn);
@@ -282,10 +295,10 @@ export function mountProfileView(root, ctx = {}) {
     if (orders.length === 0) {
       const empty = el('div', 'empty-state');
       empty.append(
-        el('h3', 'empty-state__title', 'No orders on this account yet'),
-        el('p', 'empty-state__desc', 'Browse the catalog and place a sandbox order to test fulfillment and policy-versioned returns.')
+        el('h3', 'empty-state__title', bi('No orders on this account yet', 'لا توجد طلبات في هذا الحساب بعد')),
+        el('p', 'empty-state__desc', bi('Browse the catalog and place a sandbox order to test fulfillment and policy-versioned returns.', 'تصفّح الكتالوج وقدّم طلبًا تجريبيًا لتجربة مراحل الشحن والإرجاع وفق سياسة الطلب.'))
       );
-      const shopLink = el('a', 'btn btn--cobalt', 'Explore catalog');
+      const shopLink = el('a', 'btn btn--cobalt', bi('Explore catalog', 'تصفّح الكتالوج'));
       shopLink.href = '/';
       empty.appendChild(shopLink);
       panel.appendChild(empty);
@@ -298,12 +311,12 @@ export function mountProfileView(root, ctx = {}) {
     wrapper.setAttribute('aria-labelledby', 'profile-orders-caption');
 
     const table = el('table', 'platform-table platform-table--orders');
-    const caption = el('caption', 'sr-only', 'Customer orders, policy contracts, and fulfillment actions');
+    const caption = el('caption', 'sr-only', bi('Customer orders, policy contracts, and fulfillment actions', 'طلبات العميل والسياسات وإجراءات الشحن والتسليم'));
     table.appendChild(caption);
 
     const thead = document.createElement('thead');
     const headRow = document.createElement('tr');
-    for (const colTitle of ['Order', 'Policy', 'Status & Timeline', 'Total', 'Actions']) {
+    for (const colTitle of [bi('Order', 'الطلب'), bi('Policy', 'السياسة'), bi('Status & Timeline', 'الحالة ومراحل التوصيل'), bi('Total', 'الإجمالي'), bi('Actions', 'الإجراءات')]) {
       headRow.appendChild(el('th', '', colTitle));
     }
     thead.appendChild(headRow);
@@ -323,25 +336,25 @@ export function mountProfileView(root, ctx = {}) {
       const meta = el(
         'div',
         'table-cell-sub',
-        `${itemCount} ${itemCount === 1 ? 'item' : 'items'} · ${formatDate(order.created_at_iso)}`
+        bi(`${itemCount} ${itemCount === 1 ? 'item' : 'items'} · ${formatDate(order.created_at_iso)}`, `عدد المنتجات ${numberFormat.format(itemCount)} · ${formatDate(order.created_at_iso)}`)
       );
       th.append(orderLink, meta);
       tr.appendChild(th);
 
       const tdPolicy = document.createElement('td');
-      tdPolicy.dataset.label = 'Policy';
-      tdPolicy.appendChild(makeBadge(`Policy ${order.policy_version || 'v2.0'}`, 'info', false));
+      tdPolicy.dataset.label = bi('Policy', 'السياسة');
+      tdPolicy.appendChild(makeBadge(bi(`Policy ${order.policy_version || 'v2.0'}`, `السياسة ${order.policy_version || 'v2.0'}`), 'info', false));
       if (Array.isArray(order.return_cases_summary) && order.return_cases_summary.length > 0) {
         const latest = order.return_cases_summary[0];
         const caseWrap = el('div', 'table-cell-sub');
-        caseWrap.appendChild(makeBadge(`Return: ${latest.status}`, statusTone(latest.status), true));
+        caseWrap.appendChild(makeBadge(bi(`Return: ${latest.status}`, `الإرجاع: ${statusLabel(latest.status)}`), statusTone(latest.status), true));
         tdPolicy.appendChild(caseWrap);
       }
       tr.appendChild(tdPolicy);
 
       const tdStatus = document.createElement('td');
-      tdStatus.dataset.label = 'Status & Timeline';
-      tdStatus.appendChild(makeBadge(order.status, statusTone(order.status), true));
+      tdStatus.dataset.label = bi('Status & Timeline', 'الحالة ومراحل التوصيل');
+      tdStatus.appendChild(makeBadge(statusLabel(order.status), statusTone(order.status), true));
       const timeline = el('div', 'timeline-pills');
       const stages = ['pending', 'paid', 'shipped', 'delivered'];
       const currentIdx = stages.indexOf(String(order.status || '').toLowerCase());
@@ -351,27 +364,27 @@ export function mountProfileView(root, ctx = {}) {
           currentIdx >= i ||
           (s === 'shipped' && Boolean(order.shipped_at_iso)) ||
           (s === 'delivered' && Boolean(order.delivered_at_iso));
-        const pill = el('span', `timeline-pill${reached ? ' is-done' : ''}`, s);
+        const pill = el('span', `timeline-pill${reached ? ' is-done' : ''}`, statusLabel(s));
         timeline.appendChild(pill);
       }
       tdStatus.appendChild(timeline);
       if (order.delivered_at_iso) {
-        tdStatus.appendChild(el('div', 'table-cell-sub', `Delivered ${formatDate(order.delivered_at_iso)}`));
+        tdStatus.appendChild(el('div', 'table-cell-sub', bi(`Delivered ${formatDate(order.delivered_at_iso)}`, `تم التوصيل ${formatDate(order.delivered_at_iso)}`)));
       }
       tr.appendChild(tdStatus);
 
       const tdTotal = document.createElement('td');
-      tdTotal.dataset.label = 'Total';
+      tdTotal.dataset.label = bi('Total', 'الإجمالي');
       tdTotal.className = 'mono';
       tdTotal.textContent = formatUsd(order.total_cents);
       tr.appendChild(tdTotal);
 
       const tdActions = document.createElement('td');
-      tdActions.dataset.label = 'Actions';
+      tdActions.dataset.label = bi('Actions', 'الإجراءات');
       const actGroup = el('div', 'table-actions');
 
       if (session.demo_mode && order.status === 'paid') {
-        const shipBtn = el('button', 'btn btn--outline btn--sm', 'Simulate Shipment');
+        const shipBtn = el('button', 'btn btn--outline btn--sm', bi('Simulate Shipment', 'محاكاة الشحن'));
         shipBtn.type = 'button';
         shipBtn.disabled = busyOrderAction === order.id;
         shipBtn.addEventListener('click', async () => {
@@ -381,13 +394,13 @@ export function mountProfileView(root, ctx = {}) {
             await profileApi.simulateFulfillment(order.id, 'ship', signal);
             busyOrderAction = '';
             if (typeof ctx.showToast === 'function') {
-              ctx.showToast(`Order ${order.id} marked shipped.`, { tone: 'success' });
+              ctx.showToast(bi(`Order ${order.id} marked shipped.`, `سُجّل شحن الطلب ${order.id}.`), { tone: 'success' });
             }
             await refreshProfile();
           } catch (err) {
             busyOrderAction = '';
             if (typeof ctx.showToast === 'function') {
-              ctx.showToast(err.message || 'Could not simulate shipment.', { tone: 'error' });
+              ctx.showToast(err.message || bi('Could not simulate shipment.', 'تعذّرت محاكاة الشحن.'), { tone: 'error' });
             }
             renderAuthenticated();
           }
@@ -396,7 +409,7 @@ export function mountProfileView(root, ctx = {}) {
       }
 
       if (session.demo_mode && order.status === 'shipped') {
-        const delivBtn = el('button', 'btn btn--cobalt btn--sm', 'Simulate Delivery');
+        const delivBtn = el('button', 'btn btn--cobalt btn--sm', bi('Simulate Delivery', 'محاكاة التوصيل'));
         delivBtn.type = 'button';
         delivBtn.disabled = busyOrderAction === order.id;
         delivBtn.addEventListener('click', async () => {
@@ -406,13 +419,13 @@ export function mountProfileView(root, ctx = {}) {
             await profileApi.simulateFulfillment(order.id, 'deliver', signal);
             busyOrderAction = '';
             if (typeof ctx.showToast === 'function') {
-              ctx.showToast(`Order ${order.id} marked delivered.`, { tone: 'success' });
+              ctx.showToast(bi(`Order ${order.id} marked delivered.`, `سُجّل توصيل الطلب ${order.id}.`), { tone: 'success' });
             }
             await refreshProfile();
           } catch (err) {
             busyOrderAction = '';
             if (typeof ctx.showToast === 'function') {
-              ctx.showToast(err.message || 'Could not simulate delivery.', { tone: 'error' });
+              ctx.showToast(err.message || bi('Could not simulate delivery.', 'تعذّرت محاكاة التوصيل.'), { tone: 'error' });
             }
             renderAuthenticated();
           }
@@ -420,7 +433,7 @@ export function mountProfileView(root, ctx = {}) {
         actGroup.appendChild(delivBtn);
       }
 
-      const copilotBtn = el('button', 'btn btn--subtle btn--sm', 'Ask Copilot');
+      const copilotBtn = el('button', 'btn btn--subtle btn--sm', bi('Ask Copilot', 'اسأل المساعد'));
       copilotBtn.type = 'button';
       copilotBtn.addEventListener('click', () => {
         dispatchCopilot(
@@ -431,7 +444,7 @@ export function mountProfileView(root, ctx = {}) {
       actGroup.appendChild(copilotBtn);
 
       if (order.status === 'delivered') {
-        const retBtn = el('button', 'btn btn--navy btn--sm', 'Start return / exchange');
+        const retBtn = el('button', 'btn btn--navy btn--sm', bi('Start return / exchange', 'بدء الإرجاع أو الاستبدال'));
         retBtn.type = 'button';
         retBtn.addEventListener('click', () => {
           dispatchReturns({ orderId: order.id, order }, ctx.showToast);
@@ -461,12 +474,12 @@ export function mountProfileView(root, ctx = {}) {
     const layout = el('div', 'profile-split-layout');
 
     const listCol = el('div', 'profile-split-main');
-    listCol.appendChild(el('h2', 'section-title', 'Saved shipping addresses'));
+    listCol.appendChild(el('h2', 'section-title', bi('Saved shipping addresses', 'عناوين الشحن المحفوظة')));
     if (addresses.length === 0) {
       const empty = el('div', 'empty-state');
       empty.append(
-        el('h3', 'empty-state__title', 'No saved addresses'),
-        el('p', 'empty-state__desc', 'Add a shipping address for faster sandbox checkout.')
+        el('h3', 'empty-state__title', bi('No saved addresses', 'لا توجد عناوين محفوظة')),
+        el('p', 'empty-state__desc', bi('Add a shipping address for faster sandbox checkout.', 'أضف عنوان شحن لإتمام الطلب التجريبي بسرعة أكبر.'))
       );
       listCol.appendChild(empty);
     } else {
@@ -474,9 +487,9 @@ export function mountProfileView(root, ctx = {}) {
       for (const addr of addresses) {
         const card = el('article', 'profile-card');
         const top = el('div', 'profile-card__top');
-        top.appendChild(el('strong', '', addr.label || 'Address'));
+        top.appendChild(el('strong', '', addr.label || bi('Address', 'العنوان')));
         if (addr.is_default) {
-          top.appendChild(makeBadge('Default', 'cobalt', false));
+          top.appendChild(makeBadge(bi('Default', 'افتراضي'), 'cobalt', false));
         }
 
         const recipient = el('p', 'profile-card__line', addr.recipient_name);
@@ -489,36 +502,36 @@ export function mountProfileView(root, ctx = {}) {
 
         const actions = el('div', 'profile-card__actions');
         if (!addr.is_default) {
-          const defBtn = el('button', 'btn btn--outline btn--sm', 'Set default');
+          const defBtn = el('button', 'btn btn--outline btn--sm', bi('Set default', 'تعيين كافتراضي'));
           defBtn.type = 'button';
           defBtn.addEventListener('click', async () => {
             try {
               await profileApi.updateAddress(addr.address_id, { is_default: true }, signal);
               if (typeof ctx.showToast === 'function') {
-                ctx.showToast('Default shipping address updated.', { tone: 'success' });
+                ctx.showToast(bi('Default shipping address updated.', 'تم تحديث عنوان الشحن الافتراضي.'), { tone: 'success' });
               }
               await refreshProfile();
             } catch (err) {
               if (typeof ctx.showToast === 'function') {
-                ctx.showToast(err.message || 'Could not update address.', { tone: 'error' });
+                ctx.showToast(err.message || bi('Could not update address.', 'تعذّر تحديث العنوان.'), { tone: 'error' });
               }
             }
           });
           actions.appendChild(defBtn);
         }
 
-        const delBtn = el('button', 'btn btn--danger-outline btn--sm', 'Delete');
+        const delBtn = el('button', 'btn btn--danger-outline btn--sm', bi('Delete', 'حذف'));
         delBtn.type = 'button';
         delBtn.addEventListener('click', async () => {
           try {
             await profileApi.deleteAddress(addr.address_id, signal);
             if (typeof ctx.showToast === 'function') {
-              ctx.showToast('Address removed.', { tone: 'info' });
+              ctx.showToast(bi('Address removed.', 'تم حذف العنوان.'), { tone: 'info' });
             }
             await refreshProfile();
           } catch (err) {
             if (typeof ctx.showToast === 'function') {
-              ctx.showToast(err.message || 'Could not delete address.', { tone: 'error' });
+              ctx.showToast(err.message || bi('Could not delete address.', 'تعذّر حذف العنوان.'), { tone: 'error' });
             }
           }
         });
@@ -531,7 +544,7 @@ export function mountProfileView(root, ctx = {}) {
     }
 
     const formCol = el('aside', 'profile-form-card');
-    const formTitle = el('h3', 'profile-form-card__title', 'Add shipping address');
+    const formTitle = el('h3', 'profile-form-card__title', bi('Add shipping address', 'إضافة عنوان شحن'));
     const form = el('form', 'profile-form');
     form.id = 'profile-address-form';
 
@@ -543,6 +556,7 @@ export function mountProfileView(root, ctx = {}) {
       inp.id = id;
       inp.name = name;
       inp.type = type;
+      inp.dir = 'auto';
       inp.className = 'field__input';
       if (autocomplete) inp.autocomplete = autocomplete;
       if (required) inp.required = true;
@@ -554,19 +568,19 @@ export function mountProfileView(root, ctx = {}) {
     const labelF = makeInputField({
       id: 'addr-label',
       name: 'label',
-      labelText: 'Label (e.g. Home, Studio)',
+      labelText: bi('Label (e.g. Home, Studio)', 'اسم العنوان (مثل المنزل أو المكتب)'),
       autocomplete: 'off',
     });
     const recF = makeInputField({
       id: 'addr-recipient',
       name: 'recipient_name',
-      labelText: 'Recipient full name',
+      labelText: bi('Recipient full name', 'الاسم الكامل للمستلم'),
       autocomplete: 'name',
       value: profileData?.user?.name || '',
     });
 
     const streetField = el('div', 'field');
-    const streetLabel = el('label', 'field__label', 'Street address');
+    const streetLabel = el('label', 'field__label', bi('Street address', 'عنوان الشارع'));
     streetLabel.htmlFor = 'addr-street';
     const streetArea = document.createElement('textarea');
     streetArea.id = 'addr-street';
@@ -574,32 +588,33 @@ export function mountProfileView(root, ctx = {}) {
     streetArea.className = 'field__input field__textarea';
     streetArea.autocomplete = 'street-address';
     streetArea.rows = 2;
+    streetArea.dir = 'auto';
     streetArea.required = true;
     streetField.append(streetLabel, streetArea);
 
     const cityF = makeInputField({
       id: 'addr-city',
       name: 'city',
-      labelText: 'City',
+      labelText: bi('City', 'المدينة'),
       autocomplete: 'address-level2',
     });
     const regionF = makeInputField({
       id: 'addr-region',
       name: 'region',
-      labelText: 'State / Region',
+      labelText: bi('State / Region', 'المحافظة أو المنطقة'),
       autocomplete: 'address-level1',
       required: false,
     });
     const postalF = makeInputField({
       id: 'addr-postal',
       name: 'postal_code',
-      labelText: 'Postal code',
+      labelText: bi('Postal code', 'الرمز البريدي'),
       autocomplete: 'postal-code',
     });
     const countryF = makeInputField({
       id: 'addr-country',
       name: 'country',
-      labelText: 'Country',
+      labelText: bi('Country', 'البلد'),
       autocomplete: 'country',
       value: 'US',
     });
@@ -608,9 +623,9 @@ export function mountProfileView(root, ctx = {}) {
     const defBox = document.createElement('input');
     defBox.type = 'checkbox';
     defBox.name = 'is_default';
-    defWrap.append(defBox, el('span', '', 'Set as default shipping address'));
+    defWrap.append(defBox, el('span', '', bi('Set as default shipping address', 'تعيين كعنوان الشحن الافتراضي')));
 
-    const submitBtn = el('button', 'btn btn--cobalt btn--block', 'Save address');
+    const submitBtn = el('button', 'btn btn--cobalt btn--block', bi('Save address', 'حفظ العنوان'));
     submitBtn.type = 'submit';
 
     form.append(
@@ -643,13 +658,13 @@ export function mountProfileView(root, ctx = {}) {
           signal
         );
         if (typeof ctx.showToast === 'function') {
-          ctx.showToast('Shipping address saved.', { tone: 'success' });
+          ctx.showToast(bi('Shipping address saved.', 'تم حفظ عنوان الشحن.'), { tone: 'success' });
         }
         await refreshProfile();
       } catch (err) {
         submitBtn.disabled = false;
         if (typeof ctx.showToast === 'function') {
-          ctx.showToast(err.message || 'Could not save address.', { tone: 'error' });
+          ctx.showToast(err.message || bi('Could not save address.', 'تعذّر حفظ العنوان.'), { tone: 'error' });
         }
       }
     });
@@ -677,7 +692,7 @@ export function mountProfileView(root, ctx = {}) {
     const creditBanner = el('div', 'profile-credit-banner');
     const creditLeft = el('div', '');
     creditLeft.append(
-      el('span', 'profile-stat-card__label', 'Available store credit'),
+      el('span', 'profile-stat-card__label', bi('Available store credit', 'رصيد المتجر المتاح')),
       el('strong', 'profile-credit-banner__amount mono', formatUsd(balanceCents))
     );
     creditBanner.appendChild(creditLeft);
@@ -685,17 +700,17 @@ export function mountProfileView(root, ctx = {}) {
       el(
         'span',
         'muted',
-        'Courtesy credits and store-credit return settlements post automatically to this ledger.'
+        bi('Courtesy credits and store-credit return settlements post automatically to this ledger.', 'تُسجّل التعويضات وتسويات المرتجعات المضافة إلى رصيد المتجر تلقائيًا هنا.')
       )
     );
     mainCol.appendChild(creditBanner);
 
-    mainCol.appendChild(el('h2', 'section-title', 'Sandbox payment tokens'));
+    mainCol.appendChild(el('h2', 'section-title', bi('Sandbox payment tokens', 'وسائل الدفع التجريبية')));
     if (methods.length === 0) {
       const empty = el('div', 'empty-state');
       empty.append(
-        el('h3', 'empty-state__title', 'No sandbox payment tokens'),
-        el('p', 'empty-state__desc', 'Add a simulated card token (last 4 digits only) to test active vs expired HITL return escalations.')
+        el('h3', 'empty-state__title', bi('No sandbox payment tokens', 'لا توجد وسائل دفع تجريبية')),
+        el('p', 'empty-state__desc', bi('Add a simulated card token (last 4 digits only) to test active vs expired HITL return escalations.', 'أضف بطاقة تجريبية باستخدام آخر ٤ أرقام فقط لاختبار إحالة المرتجعات إلى المراجعة عند انتهاء صلاحية البطاقة.'))
       );
       mainCol.appendChild(empty);
     } else {
@@ -705,14 +720,14 @@ export function mountProfileView(root, ctx = {}) {
         const top = el('div', 'profile-card__top');
         top.appendChild(el('strong', '', `${pm.brand} •••• ${pm.last4}`));
         const badgeRow = el('div', 'profile-card__badges');
-        badgeRow.appendChild(makeBadge(pm.status, pm.status === 'active' ? 'success' : 'danger', true));
-        if (pm.is_default) badgeRow.appendChild(makeBadge('Default', 'cobalt', false));
+        badgeRow.appendChild(makeBadge(bi(pm.status, pm.status === 'expired' ? 'منتهية الصلاحية' : statusLabel(pm.status)), pm.status === 'active' ? 'success' : 'danger', true));
+        if (pm.is_default) badgeRow.appendChild(makeBadge(bi('Default', 'افتراضي'), 'cobalt', false));
         top.appendChild(badgeRow);
 
         const exp = el(
           'p',
           'profile-card__line muted mono',
-          `Expires ${String(pm.exp_month).padStart(2, '0')}/${pm.exp_year}`
+          bi(`Expires ${String(pm.exp_month).padStart(2, '0')}/${pm.exp_year}`, `تنتهي الصلاحية في ${String(pm.exp_month).padStart(2, '0')}/${pm.exp_year}`)
         );
         const actions = el('div', 'profile-card__actions');
 
@@ -720,26 +735,26 @@ export function mountProfileView(root, ctx = {}) {
         const toggleBtn = el(
           'button',
           'btn btn--outline btn--sm',
-          pm.status === 'active' ? 'Simulate expired card' : 'Mark active'
+          pm.status === 'active' ? bi('Simulate expired card', 'محاكاة انتهاء صلاحية البطاقة') : bi('Mark active', 'تعيين كنشطة')
         );
         toggleBtn.type = 'button';
         toggleBtn.addEventListener('click', async () => {
           try {
             await profileApi.updatePaymentMethod(pm.method_id, { status: nextStatus }, signal);
             if (typeof ctx.showToast === 'function') {
-              ctx.showToast(`Payment token marked ${nextStatus}.`, { tone: 'info' });
+              ctx.showToast(bi(`Payment token marked ${nextStatus}.`, nextStatus === 'active' ? 'تم تفعيل البطاقة التجريبية.' : 'سُجّل انتهاء صلاحية البطاقة التجريبية.'), { tone: 'info' });
             }
             await refreshProfile();
           } catch (err) {
             if (typeof ctx.showToast === 'function') {
-              ctx.showToast(err.message || 'Could not update payment token.', { tone: 'error' });
+              ctx.showToast(err.message || bi('Could not update payment token.', 'تعذّر تحديث وسيلة الدفع التجريبية.'), { tone: 'error' });
             }
           }
         });
         actions.appendChild(toggleBtn);
 
         if (!pm.is_default) {
-          const defBtn = el('button', 'btn btn--subtle btn--sm', 'Set default');
+          const defBtn = el('button', 'btn btn--subtle btn--sm', bi('Set default', 'تعيين كافتراضي'));
           defBtn.type = 'button';
           defBtn.addEventListener('click', async () => {
             try {
@@ -747,7 +762,7 @@ export function mountProfileView(root, ctx = {}) {
               await refreshProfile();
             } catch (err) {
               if (typeof ctx.showToast === 'function') {
-                ctx.showToast(err.message || 'Could not update default card.', { tone: 'error' });
+                ctx.showToast(err.message || bi('Could not update default card.', 'تعذّر تحديث البطاقة الافتراضية.'), { tone: 'error' });
               }
             }
           });
@@ -760,12 +775,12 @@ export function mountProfileView(root, ctx = {}) {
       mainCol.appendChild(grid);
     }
 
-    const ledgerHeading = el('h3', 'section-title', 'Store credit ledger');
+    const ledgerHeading = el('h3', 'section-title', bi('Store credit ledger', 'سجل رصيد المتجر'));
     ledgerHeading.id = 'profile-credit-caption';
     mainCol.appendChild(ledgerHeading);
 
     if (ledger.length === 0) {
-      mainCol.appendChild(el('p', 'muted', 'No store credit transactions recorded yet.'));
+      mainCol.appendChild(el('p', 'muted', bi('No store credit transactions recorded yet.', 'لا توجد معاملات مسجّلة لرصيد المتجر حتى الآن.')));
     } else {
       const wrap = el('div', 'table-wrapper');
       wrap.tabIndex = 0;
@@ -775,7 +790,7 @@ export function mountProfileView(root, ctx = {}) {
       const table = el('table', 'platform-table');
       const thead = document.createElement('thead');
       const hr = document.createElement('tr');
-      for (const h of ['Date', 'Reason', 'Delta', 'Balance']) {
+      for (const h of [bi('Date', 'التاريخ'), bi('Reason', 'السبب'), bi('Delta', 'التغيّر'), bi('Balance', 'الرصيد')]) {
         hr.appendChild(el('th', '', h));
       }
       thead.appendChild(hr);
@@ -786,13 +801,13 @@ export function mountProfileView(root, ctx = {}) {
         const tr = document.createElement('tr');
         const th = el('th', '', formatDate(row.created_at));
         th.scope = 'row';
-        const tdReason = el('td', '', row.reason || 'Credit adjustment');
-        tdReason.dataset.label = 'Reason';
+        const tdReason = el('td', '', formatCreditReason(row.reason));
+        tdReason.dataset.label = bi('Reason', 'السبب');
         const delta = Number(row.delta_cents || 0);
         const tdDelta = el('td', 'mono', `${delta >= 0 ? '+' : ''}${formatUsd(delta)}`);
-        tdDelta.dataset.label = 'Delta';
+        tdDelta.dataset.label = bi('Delta', 'التغيّر');
         const tdBal = el('td', 'mono', formatUsd(row.balance_after_cents));
-        tdBal.dataset.label = 'Balance';
+        tdBal.dataset.label = bi('Balance', 'الرصيد');
         tr.append(th, tdReason, tdDelta, tdBal);
         tbody.appendChild(tr);
       }
@@ -802,12 +817,12 @@ export function mountProfileView(root, ctx = {}) {
     }
 
     const formCol = el('aside', 'profile-form-card');
-    formCol.appendChild(el('h3', 'profile-form-card__title', 'Add sandbox card token'));
+    formCol.appendChild(el('h3', 'profile-form-card__title', bi('Add sandbox card token', 'إضافة بطاقة تجريبية')));
     const pmForm = el('form', 'profile-form');
     pmForm.id = 'profile-payment-form';
 
     const brandF = el('div', 'field');
-    const brandLbl = el('label', 'field__label', 'Card network');
+    const brandLbl = el('label', 'field__label', bi('Card network', 'شبكة البطاقة'));
     brandLbl.htmlFor = 'pm-brand';
     const brandSel = document.createElement('select');
     brandSel.id = 'pm-brand';
@@ -822,7 +837,7 @@ export function mountProfileView(root, ctx = {}) {
     brandF.append(brandLbl, brandSel);
 
     const last4F = el('div', 'field');
-    const last4Lbl = el('label', 'field__label', 'Last 4 digits (sandbox token)');
+    const last4Lbl = el('label', 'field__label', bi('Last 4 digits (sandbox token)', 'آخر ٤ أرقام من البطاقة التجريبية'));
     last4Lbl.htmlFor = 'pm-last4';
     const last4Inp = document.createElement('input');
     last4Inp.id = 'pm-last4';
@@ -838,7 +853,7 @@ export function mountProfileView(root, ctx = {}) {
 
     const expRow = el('div', 'profile-form-row');
     const moF = el('div', 'field');
-    const moLbl = el('label', 'field__label', 'Exp month');
+    const moLbl = el('label', 'field__label', bi('Exp month', 'شهر انتهاء الصلاحية'));
     moLbl.htmlFor = 'pm-month';
     const moInp = document.createElement('input');
     moInp.id = 'pm-month';
@@ -852,7 +867,7 @@ export function mountProfileView(root, ctx = {}) {
     moF.append(moLbl, moInp);
 
     const yrF = el('div', 'field');
-    const yrLbl = el('label', 'field__label', 'Exp year');
+    const yrLbl = el('label', 'field__label', bi('Exp year', 'سنة انتهاء الصلاحية'));
     yrLbl.htmlFor = 'pm-year';
     const yrInp = document.createElement('input');
     yrInp.id = 'pm-year';
@@ -866,7 +881,7 @@ export function mountProfileView(root, ctx = {}) {
     yrF.append(yrLbl, yrInp);
     expRow.append(moF, yrF);
 
-    const pmSubmit = el('button', 'btn btn--cobalt btn--block', 'Add card token');
+    const pmSubmit = el('button', 'btn btn--cobalt btn--block', bi('Add card token', 'إضافة البطاقة التجريبية'));
     pmSubmit.type = 'submit';
 
     pmForm.append(brandF, last4F, expRow, pmSubmit);
@@ -886,13 +901,13 @@ export function mountProfileView(root, ctx = {}) {
           signal
         );
         if (typeof ctx.showToast === 'function') {
-          ctx.showToast('Sandbox payment token added.', { tone: 'success' });
+          ctx.showToast(bi('Sandbox payment token added.', 'تمت إضافة وسيلة الدفع التجريبية.'), { tone: 'success' });
         }
         await refreshProfile();
       } catch (err) {
         pmSubmit.disabled = false;
         if (typeof ctx.showToast === 'function') {
-          ctx.showToast(err.message || 'Could not add payment token.', { tone: 'error' });
+          ctx.showToast(err.message || bi('Could not add payment token.', 'تعذّرت إضافة وسيلة الدفع التجريبية.'), { tone: 'error' });
         }
       }
     });
@@ -922,9 +937,9 @@ export function mountProfileView(root, ctx = {}) {
     const mergedCases = returnsCases.length > 0 ? returnsCases : summaryCases;
 
     const head = el('div', 'section-header');
-    const h2 = el('h2', 'section-title', 'Return & Exchange Cases');
+    const h2 = el('h2', 'section-title', bi('Return & Exchange Cases', 'طلبات الإرجاع والاستبدال'));
     h2.id = 'profile-returns-caption';
-    const copBtn = el('button', 'btn btn--outline btn--sm', 'Ask policy Copilot');
+    const copBtn = el('button', 'btn btn--outline btn--sm', bi('Ask policy Copilot', 'اسأل مساعد السياسات'));
     copBtn.type = 'button';
     copBtn.addEventListener('click', () => dispatchCopilot({ source: 'profile-returns' }, ctx.showToast));
     head.append(h2, copBtn);
@@ -933,11 +948,11 @@ export function mountProfileView(root, ctx = {}) {
     if (mergedCases.length === 0) {
       const empty = el('div', 'empty-state');
       empty.append(
-        el('h3', 'empty-state__title', 'No return or exchange cases yet'),
+        el('h3', 'empty-state__title', bi('No return or exchange cases yet', 'لا توجد طلبات إرجاع أو استبدال بعد')),
         el(
           'p',
           'empty-state__desc',
-          'Delivered orders can initiate a guided return or Smart Exchange directly from Overview & Orders.'
+          bi('Delivered orders can initiate a guided return or Smart Exchange directly from Overview & Orders.', 'يمكنك بدء الإرجاع خطوة بخطوة أو الاستبدال الذكي للطلبات المستلَمة من قسم «نظرة عامة والطلبات».')
         )
       );
       panel.appendChild(empty);
@@ -947,13 +962,13 @@ export function mountProfileView(root, ctx = {}) {
         const card = el('article', 'profile-card');
         const top = el('div', 'profile-card__top');
         top.append(
-          el('strong', 'mono', `Case ${c.case_id}`),
-          makeBadge(c.status || 'pending', statusTone(c.status), true)
+          el('strong', 'mono', bi(`Case ${c.case_id}`, `الحالة ${c.case_id}`)),
+          makeBadge(bi(c.status || 'pending', c.status && c.status !== 'pending' ? statusLabel(c.status) : 'قيد الانتظار'), statusTone(c.status), true)
         );
         const meta = el(
           'p',
           'profile-card__line muted',
-          `Order ${c.order_id || '—'} · Action: ${c.action || 'return'} · Updated ${formatDate(c.updated_at)}`
+          bi(`Order ${c.order_id || '—'} · Action: ${c.action || 'return'} · Updated ${formatDate(c.updated_at)}`, `الطلب ${c.order_id || '—'} · الإجراء: ${statusLabel(c.action || 'return')} · آخر تحديث ${formatDate(c.updated_at)}`)
         );
         card.append(top, meta);
         list.appendChild(card);
@@ -964,25 +979,25 @@ export function mountProfileView(root, ctx = {}) {
     const deliveredOrders = orders.filter((o) => o.status === 'delivered');
     if (deliveredOrders.length > 0) {
       const eligWrap = el('div', 'profile-eligible-returns');
-      eligWrap.appendChild(el('h3', 'section-title', 'Eligible delivered orders'));
+      eligWrap.appendChild(el('h3', 'section-title', bi('Eligible delivered orders', 'الطلبات المستلَمة المؤهلة للإرجاع')));
       const grid = el('div', 'address-grid');
       for (const o of deliveredOrders) {
         const card = el('article', 'profile-card');
         const top = el('div', 'profile-card__top');
         top.append(
-          el('strong', 'mono', `Order ${o.id}`),
-          makeBadge(`Policy ${o.policy_version || 'v2.0'}`, 'info', false)
+          el('strong', 'mono', bi(`Order ${o.id}`, `الطلب ${o.id}`)),
+          makeBadge(bi(`Policy ${o.policy_version || 'v2.0'}`, `السياسة ${o.policy_version || 'v2.0'}`), 'info', false)
         );
         const meta = el(
           'p',
           'profile-card__line muted',
-          `Delivered ${formatDate(o.delivered_at_iso)} · ${formatUsd(o.total_cents)}`
+          bi(`Delivered ${formatDate(o.delivered_at_iso)} · ${formatUsd(o.total_cents)}`, `تم التوصيل ${formatDate(o.delivered_at_iso)} · ${formatUsd(o.total_cents)}`)
         );
         const actions = el('div', 'profile-card__actions');
-        const startBtn = el('button', 'btn btn--cobalt btn--sm', 'Start return / exchange');
+        const startBtn = el('button', 'btn btn--cobalt btn--sm', bi('Start return / exchange', 'بدء الإرجاع أو الاستبدال'));
         startBtn.type = 'button';
         startBtn.addEventListener('click', () => dispatchReturns({ orderId: o.id, order: o }, ctx.showToast));
-        const askBtn = el('button', 'btn btn--outline btn--sm', 'Ask Copilot');
+        const askBtn = el('button', 'btn btn--outline btn--sm', bi('Ask Copilot', 'اسأل المساعد'));
         askBtn.type = 'button';
         askBtn.addEventListener('click', () =>
           dispatchCopilot({ orderId: o.id, policyVersion: o.policy_version || 'v2.0' }, ctx.showToast)
@@ -1009,38 +1024,38 @@ export function mountProfileView(root, ctx = {}) {
     const wrap = el('div', 'container view-stack');
 
     const nav = el('nav', 'breadcrumb');
-    nav.setAttribute('aria-label', 'Breadcrumb');
-    const homeLink = el('a', '', 'Catalog');
+    nav.setAttribute('aria-label', bi('Breadcrumb', 'مسار التنقّل'));
+    const homeLink = el('a', '', bi('Catalog', 'الكتالوج'));
     homeLink.href = '/';
     const sep = el('span', 'breadcrumb__sep', '/');
     sep.setAttribute('aria-hidden', 'true');
-    const cur = el('span', 'breadcrumb__current', 'Profile Hub');
+    const cur = el('span', 'breadcrumb__current', bi('Profile Hub', 'الملف الشخصي'));
     nav.append(homeLink, sep, cur);
     wrap.appendChild(nav);
 
     const user = profileData?.user || session.user || {};
     const headerCard = el('section', 'profile-header');
     const headerInfo = el('div', 'profile-header__info');
-    const overline = el('p', 'order-banner__overline', 'Customer Profile Hub');
+    const overline = el('p', 'order-banner__overline', bi('Customer Profile Hub', 'الملف الشخصي للعميل'));
     const h1 = el('h1', 'editorial-title');
-    h1.textContent = user.name || 'Account';
+    h1.textContent = user.name || bi('Account', 'الحساب');
     const sub = el('p', 'profile-header__sub');
     sub.textContent = user.email || '';
     const badges = el('div', 'profile-header__badges');
     badges.appendChild(
       makeBadge(
-        user.role === 'ops_reviewer' ? 'ops_reviewer' : 'customer',
+        statusLabel(user.role === 'ops_reviewer' ? 'ops_reviewer' : 'customer'),
         user.role === 'ops_reviewer' ? 'navy' : 'cobalt',
         false
       )
     );
     if (Number(user.prior_returns_90d || 0) >= 3) {
-      badges.appendChild(makeBadge(`90d returns: ${user.prior_returns_90d}`, 'warn', true));
+      badges.appendChild(makeBadge(bi(`90d returns: ${user.prior_returns_90d}`, `المرتجعات خلال ٩٠ يومًا: ${numberFormat.format(user.prior_returns_90d)}`), 'warn', true));
     }
     headerInfo.append(overline, h1, sub, badges);
 
     const headerActions = el('div', 'profile-header__actions');
-    const switchBtn = el('button', 'btn btn--outline btn--sm', 'Switch account / persona');
+    const switchBtn = el('button', 'btn btn--outline btn--sm', bi('Switch account / persona', 'تبديل الحساب'));
     switchBtn.type = 'button';
     switchBtn.addEventListener('click', () => {
       if (typeof ctx.openAuthDialog === 'function') {
@@ -1054,7 +1069,7 @@ export function mountProfileView(root, ctx = {}) {
     if (loading) {
       const loadingBox = el('div', 'initial-loading');
       loadingBox.setAttribute('role', 'status');
-      loadingBox.append(el('div', 'loading-bar'), el('p', 'muted', 'Loading profile hub…'));
+      loadingBox.append(el('div', 'loading-bar'), el('p', 'muted', bi('Loading profile hub…', 'جارٍ تحميل الملف الشخصي…')));
       wrap.appendChild(loadingBox);
       root.appendChild(wrap);
       return;
@@ -1064,9 +1079,9 @@ export function mountProfileView(root, ctx = {}) {
       const alert = el('div', 'alert alert--error');
       alert.setAttribute('role', 'alert');
       const alertBody = el('div', 'alert__body');
-      alertBody.append(el('strong', '', 'Could not load profile'), el('span', '', errorMsg));
+      alertBody.append(el('strong', '', bi('Could not load profile', 'تعذّر تحميل الملف الشخصي')), el('span', '', errorMsg));
       const alertActs = el('div', 'alert__actions');
-      const retry = el('button', 'btn btn--outline btn--sm', 'Retry');
+      const retry = el('button', 'btn btn--outline btn--sm', bi('Retry', 'إعادة المحاولة'));
       retry.type = 'button';
       retry.addEventListener('click', () => refreshProfile());
       alertActs.appendChild(retry);
@@ -1079,13 +1094,13 @@ export function mountProfileView(root, ctx = {}) {
     const tabsSection = el('section', 'profile-tabs-shell');
     const tablist = el('div', 'platform-tablist');
     tablist.setAttribute('role', 'tablist');
-    tablist.setAttribute('aria-label', 'Profile Hub sections');
+    tablist.setAttribute('aria-label', bi('Profile Hub sections', 'أقسام الملف الشخصي'));
 
     const tabDefs = [
-      { id: 'overview', label: 'Overview & Orders' },
-      { id: 'addresses', label: 'Shipping Addresses' },
-      { id: 'payments', label: 'Payment & Store Credit' },
-      { id: 'returns', label: 'Returns & Support' },
+      { id: 'overview', label: bi('Overview & Orders', 'نظرة عامة والطلبات') },
+      { id: 'addresses', label: bi('Shipping Addresses', 'عناوين الشحن') },
+      { id: 'payments', label: bi('Payment & Store Credit', 'الدفع ورصيد المتجر') },
+      { id: 'returns', label: bi('Returns & Support', 'المرتجعات والدعم') },
     ];
 
     const tabButtons = [];

@@ -3,6 +3,49 @@
  * session conflict detection (409 guest_claimed_refresh / 401), and AbortSignal support.
  */
 
+import { bi, language } from '/assets/js/i18n.js';
+
+const arabicErrorCodes = new Map([
+  ['invalid_session', 'الجلسة غير صالحة أو انتهت صلاحيتها. سجّل الدخول مجددًا.'],
+  ['guest_claimed_refresh', 'نُقلت بيانات الضيف إلى الحساب. حدّث الصفحة للاطّلاع على البيانات الحالية.'],
+  ['csrf_invalid', 'تعذّر التحقّق من أمان الجلسة. حدّث الصفحة وحاول مجددًا.'],
+  ['prompt_injection_detected', 'أعِد صياغة طلبك من دون توجيهات تغيّر طريقة عمل المساعد.'],
+  ['security_gate_error', 'تعذّر التحقّق من أمان الطلب. حاول مجددًا.'],
+  ['awaiting_human_review', 'الطلب قيد المراجعة البشرية.'],
+  ['already_refunded', 'تم ردّ قيمة هذا العنصر مسبقًا.'],
+  ['already_received', 'سُجّل استلام هذا المرتجع مسبقًا.'],
+  ['replacement_out_of_stock', 'المنتج البديل غير متوفر بالكمية المطلوبة.'],
+  ['missing_exchange_sku', 'اختر منتجًا بديلًا لإتمام الاستبدال.'],
+  ['exceeds_remaining_balance', 'المبلغ يتجاوز الرصيد المتبقي القابل للاسترداد.'],
+  ['compensation_already_issued', 'سبق إصدار تعويض لهذا الطلب.'],
+  ['case_not_approved', 'يجب الموافقة على طلب الإرجاع قبل تسجيل الاستلام.'],
+  ['no_physical_return', 'هذا الطلب لا يتطلب استلام منتج مرتجع.'],
+  ['stale_proposal_id', 'تغيّر مقترح الإرجاع. حدّث القائمة وراجع المقترح الحالي.'],
+  ['conflicting_decision', 'سُجّل قرار لهذا المقترح مسبقًا.'],
+  ['conflicting_turn_payload', 'سُجّل طلب مختلف لهذه الخطوة مسبقًا.'],
+  ['no_active_interrupt', 'لا توجد مراجعة معلّقة لهذا الطلب.'],
+]);
+
+const arabicErrorMessages = new Map([
+  ['Enter a valid email address.', 'أدخل بريدًا إلكترونيًا صالحًا.'],
+  ['Enter your name.', 'أدخل اسمك.'],
+  ['Password must be at least 8 characters.', 'يجب ألا تقل كلمة المرور عن ٨ أحرف.'],
+  ['An account with this email already exists.', 'يوجد حساب مسجّل بهذا البريد الإلكتروني بالفعل.'],
+  ['Invalid email or password.', 'البريد الإلكتروني أو كلمة المرور غير صحيحة.'],
+  ['Demo persona switching is disabled.', 'التبديل بين الحسابات التجريبية غير متاح.'],
+  ['Demo account not found.', 'تعذّر العثور على الحساب التجريبي.'],
+  ['Session required.', 'يلزم بدء جلسة.'],
+  ['Sign in required.', 'يلزم تسجيل الدخول.'],
+  ['Operations reviewer role required.', 'يلزم تسجيل الدخول بحساب مراجع العمليات.'],
+  ['Choose an image under 8 MiB.', 'اختر صورة يقل حجمها عن ٨ ميبيبايت.'],
+  ['Choose a valid JPEG, PNG or WebP under 16 megapixels.', 'اختر صورة صالحة بصيغة JPEG أو PNG أو WebP وبدقة أقل من ١٦ ميغابكسل.'],
+  ['Unknown collection.', 'القسم غير معروف.'],
+  ['Product not found.', 'تعذّر العثور على المنتج.'],
+  ['Order not found for authenticated customer.', 'تعذّر العثور على الطلب ضمن حسابك.'],
+  ['Return case not found.', 'تعذّر العثور على طلب الإرجاع.'],
+  ['Sandbox fulfillment controls are disabled.', 'أدوات محاكاة الشحن والاستلام غير متاحة.'],
+]);
+
 let csrfToken = '';
 let csrfBootstrapPromise = null;
 const authErrorListeners = new Set();
@@ -100,20 +143,25 @@ export async function parseApiError(res) {
     }
   }
 
+  if (language === 'ar') {
+    message = arabicErrorCodes.get(code) || arabicErrorMessages.get(message) ||
+      (/[\u0600-\u06ff]/u.test(message) ? message : '');
+  }
+
   if (!message) {
     const statusDefaults = {
-      400: 'The request could not be processed. Please check your input and try again.',
-      401: 'Sign in required or your session expired. Please sign in again.',
-      403: 'Security check or permission failed. Refresh and try again.',
-      404: 'The requested item could not be found.',
-      409: 'State changed before this action completed. Please review the latest state.',
-      413: 'The uploaded file is too large. Please try a smaller image file.',
-      415: 'Unsupported file type. Please upload a JPEG, PNG, or WebP image.',
-      422: 'The server rejected one or more fields. Please check your input.',
-      500: 'The storefront server encountered an internal error.',
-      503: 'The storefront service is temporarily unavailable. Please retry shortly.',
+      400: bi('The request could not be processed. Please check your input and try again.', 'تعذّرت معالجة الطلب. تحقّق من البيانات وحاول مجددًا.'),
+      401: bi('Sign in required or your session expired. Please sign in again.', 'يلزم تسجيل الدخول أو انتهت صلاحية جلستك. سجّل الدخول مجددًا.'),
+      403: bi('Security check or permission failed. Refresh and try again.', 'تعذّر التحقّق من الأمان أو الصلاحيات. حدّث الصفحة وحاول مجددًا.'),
+      404: bi('The requested item could not be found.', 'تعذّر العثور على العنصر المطلوب.'),
+      409: bi('State changed before this action completed. Please review the latest state.', 'تغيّرت الحالة قبل اكتمال هذا الإجراء. راجع الحالة الحالية.'),
+      413: bi('The uploaded file is too large. Please try a smaller image file.', 'الملف المرفوع كبير جدًا. اختر صورة أصغر.'),
+      415: bi('Unsupported file type. Please upload a JPEG, PNG, or WebP image.', 'نوع الملف غير مدعوم. ارفع صورة بصيغة JPEG أو PNG أو WebP.'),
+      422: bi('The server rejected one or more fields. Please check your input.', 'رفض الخادم حقلًا أو أكثر. تحقّق من البيانات.'),
+      500: bi('The storefront server encountered an internal error.', 'حدث خطأ داخلي في خادم المتجر.'),
+      503: bi('The storefront service is temporarily unavailable. Please retry shortly.', 'خدمة المتجر غير متاحة مؤقتًا. حاول مجددًا بعد قليل.'),
     };
-    message = statusDefaults[res.status] || `Request failed (HTTP ${res.status}).`;
+    message = statusDefaults[res.status] || bi(`Request failed (HTTP ${res.status}).`, `تعذّر إكمال الطلب (HTTP ${res.status}).`);
   }
 
   const err = new Error(message);
@@ -200,7 +248,7 @@ export async function apiFetch(path, options = {}) {
     if (err && err.name === 'AbortError') {
       throw err;
     }
-    const netErr = new Error('Could not reach the Sightcart server. Check your connection and try again.');
+    const netErr = new Error(bi('Could not reach the Sightcart server. Check your connection and try again.', 'تعذّر الاتصال بخادم سايت كارت. تحقّق من اتصالك وحاول مجددًا.'));
     netErr.isNetworkError = true;
     throw netErr;
   }

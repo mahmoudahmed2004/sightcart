@@ -12,6 +12,11 @@
   <link rel="stylesheet" href="/assets/css/platform.css">
   <link rel="stylesheet" href="/assets/css/copilot.css">
   <link rel="stylesheet" href="/assets/css/returns-ops.css">
+  <link rel="stylesheet" href="/assets/css/photo-crop.css">
+  <link rel="stylesheet" href="/assets/css/saved-products.css">
+  <link rel="stylesheet" href="/assets/css/delivery-quote.css">
+  <link rel="stylesheet" href="/assets/css/about-view.css">
+  <link rel="stylesheet" href="/assets/css/storefront-desktop.css" media="(min-width: 1024px)">
   <script>
     document.documentElement.classList.add('js-ready');
   </script>
@@ -23,12 +28,12 @@
     <div class="ambient-canvas__grid"></div>
   </div>
 
-  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <a class="skip-link" href="#main-content" data-i18n>Skip to main content</a>
 
   <header class="site-header" id="site-header">
     <div class="container header-inner">
       <div class="header-primary">
-        <a href="/" class="brand" id="brand-link" aria-label="Sightcart home">
+        <a href="/" class="brand" id="brand-link" data-i18n-attrs="aria-label" aria-label="Sightcart home">
           <span class="brand__mark-wrap">
             <img
               src="/assets/mark.svg"
@@ -42,13 +47,16 @@
           <span class="brand__name" translate="no">Sightcart</span>
         </a>
 
-        <nav class="header-nav" id="header-nav" aria-label="Collections">
-          <a href="/" class="header-nav__link is-active" data-nav="all" aria-current="page">All</a>
+        <nav class="header-nav" id="header-nav" data-i18n-attrs="aria-label" aria-label="Collections">
+          <a href="/" class="header-nav__link is-active" data-nav="all" aria-current="page" data-i18n>All</a>
         </nav>
+        <a href="?lang=ar" class="header-util-link language-switch" id="language-switch" lang="ar"
+           hreflang="ar">العربية</a>
       </div>
 
       <form class="search-form" role="search" id="header-search-form" novalidate>
-        <label class="sr-only" for="header-search-input">Search the catalog</label>
+        <div class="search-form__field">
+        <label class="sr-only" for="header-search-input" data-i18n>Search the catalog</label>
         <svg class="search-form__icon" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="9" cy="9" r="5.75"/>
           <path d="M13.25 13.25 17 17"/>
@@ -58,6 +66,8 @@
           class="search-form__input"
           type="search"
           name="q"
+          dir="auto"
+          data-i18n-attrs="placeholder"
           placeholder="Search catalog, e.g. table lamp, velvet chair…"
           autocomplete="off"
           enterkeyhint="search"
@@ -67,12 +77,13 @@
           type="button"
           class="search-form__clear"
           id="header-search-clear"
-          aria-label="Clear search text"
+          data-i18n-attrs="aria-label" aria-label="Clear search text"
           hidden
         >&times;</button>
-        <button type="submit" class="search-form__submit" aria-label="Submit search">
+        <button type="submit" class="search-form__submit" data-i18n-attrs="aria-label" aria-label="Submit search">
           <span aria-hidden="true">&rarr;</span>
         </button>
+        </div>
       </form>
 
       <div class="header-actions">
@@ -81,35 +92,45 @@
             <path d="M2.5 6.5A1.75 1.75 0 0 1 4.25 4.75h1.9l1.15-1.5h5.4l1.15 1.5h1.9A1.75 1.75 0 0 1 17.5 6.5v8.25a1.75 1.75 0 0 1-1.75 1.75H4.25a1.75 1.75 0 0 1-1.75-1.75V6.5Z"/>
             <circle cx="10" cy="10.5" r="3"/>
           </svg>
-          <span>Photo search</span>
+          <span data-i18n>Photo search</span>
         </a>
 
-        <button type="button" class="header-util-link header-copilot-btn" id="nav-copilot-btn" aria-label="Open Product and Policy Copilot">
-          <span>Copilot</span>
+        <button type="button" class="header-util-link header-copilot-btn" id="nav-copilot-btn" data-i18n-attrs="aria-label" aria-label="Open Product and Policy Copilot">
+          <span data-i18n>Copilot</span>
         </button>
 
         <a href="/?view=orders" class="header-util-link" id="nav-orders-btn">
-          <span>Orders</span>
+          <span data-i18n>Orders</span>
         </a>
 
         <a href="/?view=profile" class="header-util-link" id="nav-profile-btn">
-          <span>Profile</span>
+          <span data-i18n>Profile</span>
         </a>
 
         <a href="/?view=ops" class="header-util-link header-ops-link" id="nav-ops-btn" hidden>
-          <span>Ops</span>
+          <span data-i18n>Ops</span>
         </a>
 
-        <button type="button" class="header-util-link header-account-btn" id="nav-account-btn" aria-label="Sign in or switch demo persona">
-          <span>Sign in</span>
+        <a href="/?view=saved" class="header-util-link" id="nav-saved-btn" data-i18n>Saved</a>
+
+        <button type="button" class="header-util-link header-account-btn" id="nav-account-btn" data-i18n-attrs="aria-label" aria-label="Sign in or switch demo persona">
+          <span data-i18n>Sign in</span>
         </button>
 
-        <a href="/?view=cart" class="header-util-link header-cart-link" id="nav-cart-btn" aria-label="Shopping bag, 0 items">
+        <details id="desktop-account" class="desktop-account" hidden>
+          <summary class="header-util-link">
+            <span data-i18n>My account</span>
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <div class="desktop-account__links"></div>
+        </details>
+
+        <a href="/?view=cart" class="header-util-link header-cart-link" id="nav-cart-btn" data-i18n-attrs="aria-label" aria-label="Shopping bag, 0 items">
           <svg class="icon" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M4.25 6.75h11.5l-.95 9.75a1.25 1.25 0 0 1-1.24 1.12H6.44a1.25 1.25 0 0 1-1.24-1.12l-.95-9.75Z"/>
             <path d="M7.25 6.75V5.25a2.75 2.75 0 1 1 5.5 0v1.5"/>
           </svg>
-          <span class="header-cart-link__label">Bag</span>
+          <span class="header-cart-link__label" data-i18n>Bag</span>
           <span class="cart-count" id="header-cart-count">0</span>
         </a>
       </div>
@@ -120,7 +141,7 @@
     <div id="app-root" class="app-root">
       <div class="container initial-loading" role="status" aria-live="polite">
         <div class="loading-bar" aria-hidden="true"></div>
-        <p class="muted">Loading Sightcart catalog&hellip;</p>
+        <p class="muted" data-i18n>Loading Sightcart catalog&hellip;</p>
       </div>
     </div>
     <noscript>
@@ -138,14 +159,15 @@
         <span class="footer-mark" aria-hidden="true"></span>
         <span class="footer-brand" translate="no">Sightcart</span>
         <span class="footer-sep" aria-hidden="true">/</span>
-        <span>Visual retrieval &amp; sandbox commerce &middot; Simulated checkout, no payment card</span>
+        <span data-i18n>Visual retrieval &amp; sandbox commerce &middot; Simulated checkout, no payment card</span>
       </div>
-      <nav class="footer-nav" aria-label="Footer links">
-        <a href="/" data-footer-nav="home">Catalog</a>
-        <a href="/?view=visual" data-footer-nav="visual">Photo search</a>
-        <a href="/?view=cart" data-footer-nav="cart">Bag</a>
-        <a href="/?view=orders" data-footer-nav="orders">Orders</a>
-        <a href="/?view=profile" data-footer-nav="profile">Profile</a>
+      <nav class="footer-nav" data-i18n-attrs="aria-label" aria-label="Footer links">
+        <a href="/" data-footer-nav="home" data-i18n>Catalog</a>
+        <a href="/?view=visual" data-footer-nav="visual" data-i18n>Photo search</a>
+        <a href="/?view=cart" data-footer-nav="cart" data-i18n>Bag</a>
+        <a href="/?view=orders" data-footer-nav="orders" data-i18n>Orders</a>
+        <a href="/?view=profile" data-footer-nav="profile" data-i18n>Profile</a>
+        <a href="/?view=about" data-footer-nav="about" data-i18n>About the project</a>
       </nav>
     </div>
   </footer>

@@ -8,10 +8,19 @@ from dataclasses import dataclass, field
 from typing import Any, Literal
 from xml.sax.saxutils import escape as xml_escape
 
+from ai.arabic import (
+    NO_ARABIC_EVIDENCE,
+    Language,
+    has_arabic,
+    leaks_policy_version,
+    parse_question,
+    policy_answer,
+    product_answer,
+)
 from ai.knowledge_index import KnowledgeIndex, ScoredChunk
 from ai.llm_router import LLMRouter
-from ai.security_gate import SecurityGate
-from policy_catalog import COLLECTION_TIERS, authoritative_facts
+from ai.security_gate import SanitizedInput, SecurityGate
+from policy_catalog import ACTIVE_POLICY_VERSION, COLLECTION_TIERS, PolicyVersion, authoritative_facts
 from vendor.product_reranker.store import Product
 
 ABSTENTION_THRESHOLD = 0.22
@@ -337,9 +346,133 @@ class CopilotService:
         resolved_order: OrderSnapshot | None = None,
         product: Product | None = None,
         force_mock_llm: bool = False,
+        language: Language | None = None,
     ) -> CopilotResponse:
         """Sanitize, retrieve with version isolation, prompt LLM, and post-verify output."""
-        sanitized = self.security_gate.sanitize(query, mode="copilot")
+        return self.ask_sanitized(
+            self.security_gate.sanitize(query, mode="copilot"),
+            resolved_order=resolved_order,
+            product=product,
+            force_mock_llm=force_mock_llm,
+            language=language,
+        )
+
+    def _ask_arabic(
+        self,
+        sanitized: SanitizedInput,
+        resolved_order: OrderSnapshot | None,
+        product: Product | None,
+    ) -> CopilotResponse:
+        clean_query = _PLACEHOLDER_RE.sub(" ", sanitized.sanitized_text)
+        question = parse_question(clean_query)
+        locked_version = resolved_order.policy_version if resolved_order else None
+        intent: CopilotIntent = "general_policy"
+        if resolved_order is not None:
+            intent = "order_policy"
+        elif question and question.comparison:
+            intent = "compare_versions"
+        elif question and question.sku_topic:
+            intent = "sku_care_compat"
+
+        def abstain(reason_code: str, *, leakage_blocked: bool = False) -> CopilotResponse:
+            return CopilotResponse(
+                answer=NO_ARABIC_EVIDENCE,
+                abstained=True,
+                reason_code=reason_code,
+                intent=intent,
+                policy_version_locked=locked_version,
+                provider="abstention_gate",
+                security=sanitized.audit_summary,
+                cross_version_leakage_blocked=leakage_blocked,
+            )
+
+        if question is None or (question.sku_topic and (product is None or resolved_order is not None)):
+            return abstain("insufficient_evidence")
+
+        collection = question.collection
+        if resolved_order is not None:
+            order_collections = set(resolved_order.collections) & COLLECTION_TIERS.keys()
+            if len(order_collections) == 1:
+                collection = next(iter(order_collections))
+            elif collection not in order_collections:
+                collection = None
+            if question.topic == "returns" and collection is None:
+                return abstain("insufficient_evidence")
+        elif product is not None:
+            collection = product.collection
+
+        versions: tuple[PolicyVersion, ...] = (locked_version or question.version or ACTIVE_POLICY_VERSION,)
+        if intent == "compare_versions":
+            versions = ("v1.0", "v2.0")
+            if collection is None:
+                collection = "audio"
+        target_version = versions[0] if intent != "compare_versions" else None
+        retrieval_query = question.retrieval_query
+        if collection:
+            retrieval_query += f" {collection}."
+        if question.sku_topic and product is not None:
+            retrieval_query += f" {product.title}."
+        chunks = self.index.retrieve(
+            retrieval_query,
+            intent=intent,
+            target_version=target_version,
+            product_id=(product.id if question.sku_topic and product is not None else None),
+            mode="full_versioned_verified",
+            limit=15,
+        )
+        allowed_docs = {f"d{idx}": c for idx, c in enumerate(chunks, start=1)}
+        if question.sku_topic and product is not None:
+            evidence = [product_answer(question, product, allowed_docs)]
+        else:
+            evidence = [
+                policy_answer(
+                    question, version, collection, product if resolved_order is None else None, allowed_docs,
+                )
+                for version in versions
+            ]
+        supported = [item for item in evidence if item is not None]
+        if len(supported) != len(evidence):
+            reason = (
+                "missing_comparison_version_evidence"
+                if intent == "compare_versions"
+                else "insufficient_evidence"
+            )
+            return abstain(reason)
+
+        answer = " ".join(
+            item.answer if question.sku_topic else f"وفق السياسة {item.version}، {item.answer}"
+            for item in supported
+        )
+        citations, cross_version = self._verify_citations(
+            [item.citation() for item in supported], allowed_docs, locked_version=locked_version,
+        )
+        if locked_version and (
+            cross_version or self._has_cross_version_leakage(answer, locked_version)
+            or leaks_policy_version(answer, locked_version)
+        ):
+            return abstain("cross_version_leakage_corrected", leakage_blocked=True)
+        if len(citations) != len(supported):
+            return abstain("unverified_citations_rejected")
+        return CopilotResponse(
+            answer=answer,
+            citations=citations,
+            confidence=max(c.score for c in citations),
+            intent=intent,
+            policy_version_locked=locked_version,
+            provider="deterministic_localized",
+            security=sanitized.audit_summary,
+        )
+
+    def ask_sanitized(
+        self,
+        sanitized: SanitizedInput,
+        *,
+        resolved_order: OrderSnapshot | None = None,
+        product: Product | None = None,
+        force_mock_llm: bool = False,
+        language: Language | None = None,
+    ) -> CopilotResponse:
+        """Use the same SecurityGate result for downstream processing and the API audit."""
         if sanitized.blocked:
             return CopilotResponse(
                 answer="Your message was blocked by Sightcart SecurityGate due to unsafe prompt content.",
@@ -354,6 +487,9 @@ class CopilotService:
                 provider="security_gate",
                 security=sanitized.audit_summary,
             )
+
+        if language == "ar" or (language is None and has_arabic(sanitized.sanitized_text)):
+            return self._ask_arabic(sanitized, resolved_order, product)
 
         intent = classify_intent(
             sanitized.sanitized_text,

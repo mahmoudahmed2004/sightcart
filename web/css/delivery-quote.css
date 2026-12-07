@@ -1,0 +1,53 @@
+.delivery-quote {
+  display: grid;
+  gap: 12px;
+}
+
+.delivery-quote__destination {
+  display: grid;
+  gap: 6px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.delivery-quote__destination select {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--g-surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 500;
+}
+
+.delivery-quote__destination select:focus-visible {
+  outline: 2px solid var(--cobalt);
+  outline-offset: 2px;
+}
+
+.delivery-quote__estimate,
+.delivery-quote__note {
+  margin: 0;
+  color: var(--graphite);
+  font-size: 13px;
+}
+
+.delivery-quote__estimate {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.delivery-quote__estimate strong {
+  color: var(--ink);
+}
+
+.delivery-quote .summary-row dd {
+  text-align: end;
+}

@@ -158,6 +158,7 @@ class ExchangeOption(BaseModel):
     product_id: int = Field(gt=0)
     slug: str
     title: str
+    title_ar: str | None = None
     brand: str = ""
     collection: str
     kind: str

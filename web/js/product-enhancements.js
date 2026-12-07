@@ -2,10 +2,78 @@
  * Rich PDP Enhancements (?view=product&slug=... and /store/p/{slug}):
  * - Department PolicyCatalog return-window badge & fee/exchange summary
  * - Device & compatible_with chips + spec table enrichment
- * - Inline "Ask Product & Policy Copilot" button pre-bound to product slug
+ * - Inline bi("Ask Product & Policy Copilot", 'اسأل مساعد المنتجات والسياسات') button pre-bound to product slug
  * - Accessible Care / Specifications / Return Policy tabs
  * All dynamic text rendered via DOM nodes + textContent.
  */
+
+import { bi, collectionLabel, language, locale, localizedProduct } from '/assets/js/i18n.js';
+
+function localizeBadge(badge) {
+  if (!badge || language !== 'ar') return badge;
+
+  const days = new Intl.NumberFormat(locale).format(badge.window_days);
+  const standard = {
+    badge_label: `الإرجاع خلال ${days} يومًا`,
+    details: `يمكن الإرجاع خلال ${days} يومًا دون رسوم، وقد تمتد المهلة إلى ${new Intl.NumberFormat(locale).format(badge.goodwill_days)} يومًا في الحالات الاستثنائية.`,
+  };
+  const exceptions = {
+    gift_card: {
+      badge_label: 'غير قابل للإرجاع',
+      details: 'بطاقات الهدايا غير قابلة للإرجاع أو الاسترداد.',
+    },
+    personal_care: {
+      badge_label: `إرجاع المنتجات المغلقة خلال ${days} يومًا`,
+      details: `يمكن الإرجاع خلال ${days} يومًا إذا ظلّت العبوة مغلقة وختم المصنع سليمًا.`,
+    },
+    consumable: {
+      badge_label: `الإرجاع للعيوب فقط خلال ${days} يومًا`,
+      details: `يمكن إرجاع المواد الغذائية خلال ${days} يومًا إذا كانت معيبة أو تضرّرت أثناء الشحن.`,
+    },
+    electronics: badge.policy_version === 'v2.0' ? {
+      badge_label: `الإرجاع خلال ${days} يومًا · الاستبدال الذكي يعفي من رسوم فتح العبوة`,
+      details: `مهلة الإرجاع ${days} يومًا، وتمتد إلى ٣٠ يومًا للعيوب المثبتة. تُفرض رسوم ١٠٪ على الاسترداد النقدي للأجهزة المفتوحة السليمة، وتُعفى منها عند اختيار الاستبدال الذكي.`,
+    } : {
+      ...standard,
+      details: `يمكن إرجاع الإلكترونيات خلال ${days} يومًا دون رسوم إعادة تخزين وفق سياسة ${badge.policy_version}.`,
+    },
+  };
+  return { ...badge, ...(exceptions[badge.tier] || standard) };
+}
+
+const arabicProductKinds = {
+  'american-football': 'كرة قدم أمريكية', 'analog-watch': 'ساعة بعقارب', 'artificial-plant': 'نبات صناعي',
+  bag: 'حقيبة', baseball: 'كرة بيسبول', 'baseball-bat': 'مضرب بيسبول',
+  'baseball-glove': 'قفاز بيسبول', basketball: 'كرة سلة', 'basketball-rim': 'حلقة كرة سلة',
+  'bathroom-vanity': 'خزانة حوض الحمام', battery: 'بطارية', bed: 'سرير',
+  blender: 'خلاط', 'body-lotion': 'مرطّب للجسم', 'body-wash': 'غسول للجسم',
+  'camera-light': 'إضاءة تصوير', 'camera-support': 'حامل كاميرا', case: 'غطاء واقٍ',
+  'cat-food': 'طعام قطط', chair: 'كرسي', charger: 'شاحن',
+  coffee: 'قهوة', 'cooking-pot': 'قدر طبخ', 'cricket-ball': 'كرة كريكت',
+  'cricket-bat': 'مضرب كريكت', 'cricket-helmet': 'خوذة كريكت', 'cricket-wicket': 'بوابة كريكت',
+  'cutting-board': 'لوح تقطيع', 'dog-food': 'طعام كلاب', drinkware: 'أواني شرب',
+  eggs: 'بيض', eyeshadow: 'ظل جفون', eyewear: 'نظارات',
+  'face-powder': 'بودرة للوجه', flatware: 'أدوات مائدة', 'food-storage': 'حاويات حفظ الطعام',
+  fragrance: 'عطر', fruit: 'فاكهة', 'golf-ball': 'كرة غولف',
+  'golf-club': 'مضرب غولف', grater: 'مبشرة', 'hand-soap': 'صابون لليدين',
+  honey: 'عسل', 'ice-cream': 'آيس كريم', 'ice-tray': 'قالب ثلج',
+  juice: 'عصير', juicer: 'عصّارة', 'kitchen-knife': 'سكين مطبخ',
+  lamp: 'مصباح', laptop: 'حاسوب محمول', lipstick: 'أحمر شفاه',
+  mascara: 'ماسكارا', meat: 'لحوم', microwave: 'فرن ميكروويف',
+  milk: 'حليب', 'nail-polish': 'طلاء أظافر', oil: 'زيت',
+  organizer: 'منظّم', pan: 'مقلاة', 'personal-audio': 'سماعات شخصية',
+  'pet-supply': 'مستلزمات حيوانات أليفة', phone: 'هاتف', 'photo-frame': 'إطار صور',
+  planter: 'أصيص نبات', plate: 'طبق', 'protein-powder': 'مسحوق بروتين',
+  rice: 'أرز', 'rolling-pin': 'نشّابة عجين', rug: 'سجادة',
+  seafood: 'مأكولات بحرية', 'serving-tray': 'صينية تقديم', shoes: 'أحذية',
+  shuttlecock: 'ريشة تنس الريشة', 'side-table': 'طاولة جانبية', slicer: 'قطّاعة',
+  'soccer-ball': 'كرة قدم', sofa: 'أريكة', 'soft-drink': 'مشروب غازي',
+  speaker: 'مكبّر صوت', stove: 'موقد', strainer: 'مصفاة',
+  swing: 'أرجوحة', tablet: 'جهاز لوحي', 'tennis-ball': 'كرة تنس',
+  'tennis-racket': 'مضرب تنس', tongs: 'ملقط', turner: 'ملعقة تقليب',
+  vegetable: 'خضراوات', volleyball: 'كرة طائرة', watch: 'ساعة',
+  water: 'ماء', whisk: 'مخفقة',
+};
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -17,18 +85,18 @@ function el(tag, className, text) {
 function buildCareCopy(product) {
   const col = String(product?.collection || '').toLowerCase();
   if (col === 'computers' || col === 'phones' || col === 'tablets' || col === 'audio') {
-    return 'Keep original retail packaging, serial label, and included cables during the inspection window. Clean surfaces with a dry microfiber cloth; avoid liquid solvents.';
+    return bi('Keep original retail packaging, serial label, and included cables during the inspection window. Clean surfaces with a dry microfiber cloth; avoid liquid solvents.', 'احتفظ بالعبوة الأصلية وملصق الرقم التسلسلي والكابلات المرفقة خلال فترة الفحص. نظّف الأسطح بقطعة قماش جافة من الألياف الدقيقة وتجنّب المذيبات السائلة.');
   }
   if (col === 'beauty') {
-    return 'Store sealed personal-care items in a cool, dry space away from direct sunlight. Factory seal must remain intact for return eligibility.';
+    return bi('Store sealed personal-care items in a cool, dry space away from direct sunlight. Factory seal must remain intact for return eligibility.', 'احفظ منتجات العناية الشخصية المغلقة في مكان بارد وجاف بعيدًا عن أشعة الشمس المباشرة. يجب أن يبقى ختم المصنع سليمًا ليُقبل الإرجاع.');
   }
   if (col === 'pantry') {
-    return 'Inspect seals upon arrival. Store in a cool pantry away from humidity and heat.';
+    return bi('Inspect seals upon arrival. Store in a cool pantry away from humidity and heat.', 'افحص أختام العبوات عند الاستلام. احفظها في مكان بارد بعيدًا عن الرطوبة والحرارة.');
   }
   if (col === 'home' || col === 'workspace') {
-    return 'Dust natural wood, brass, and matte finishes with a soft dry cloth. Spot-test upholstery cleaners in an inconspicuous area.';
+    return bi('Dust natural wood, brass, and matte finishes with a soft dry cloth. Spot-test upholstery cleaners in an inconspicuous area.', 'امسح الغبار عن الخشب الطبيعي والنحاس الأصفر والأسطح المطفأة بقطعة قماش ناعمة وجافة. اختبر منظف الأقمشة أولًا على جزء غير ظاهر.');
   }
-  return 'Retain original tags and protective packaging until you confirm fit and finish.';
+  return bi('Retain original tags and protective packaging until you confirm fit and finish.', 'احتفظ بالبطاقات الأصلية والعبوة الواقية حتى تتأكد من ملاءمة المنتج وجودة تشطيبه.');
 }
 
 export function enhanceProductView(root, productPage, ctx = {}) {
@@ -38,7 +106,8 @@ export function enhanceProductView(root, productPage, ctx = {}) {
 
   const controller = new AbortController();
   const { signal } = controller;
-  const { product, policy_badge: badge } = productPage;
+  const product = localizedProduct(productPage.product);
+  const badge = localizeBadge(productPage.policy_badge);
 
   const pdpPanel = root.querySelector('.pdp-panel');
   const specList = root.querySelector('.spec-list');
@@ -47,12 +116,12 @@ export function enhanceProductView(root, productPage, ctx = {}) {
   if (specList) {
     if (product.device) {
       const row = el('div', 'spec-list__row');
-      row.append(el('dt', '', 'Device target'), el('dd', '', product.device));
+      row.append(el('dt', '', bi('Device target', 'الجهاز المخصّص له')), el('dd', '', product.device));
       specList.appendChild(row);
     }
     if (Array.isArray(product.compatible_with) && product.compatible_with.length > 0) {
       const row = el('div', 'spec-list__row');
-      row.append(el('dt', '', 'Compatible with'), el('dd', '', product.compatible_with.join(', ')));
+      row.append(el('dt', '', bi('Compatible with', 'متوافق مع')), el('dd', '', product.compatible_with.join(bi(', ', '، '))));
       specList.appendChild(row);
     }
   }
@@ -69,8 +138,8 @@ export function enhanceProductView(root, productPage, ctx = {}) {
       policyCard.id = 'pdp-policy-badge';
 
       const topRow = el('div', 'pdp-policy-card__top');
-      const verBadge = el('span', 'badge badge--cobalt', `Policy ${badge.policy_version || 'v2.0'}`);
-      const labelSpan = el('strong', 'pdp-policy-card__label', badge.badge_label || 'Return policy');
+      const verBadge = el('span', 'badge badge--cobalt', bi(`Policy ${badge.policy_version || 'v2.0'}`, `السياسة ${badge.policy_version || 'v2.0'}`));
+      const labelSpan = el('strong', 'pdp-policy-card__label', badge.badge_label || bi('Return policy', 'سياسة الإرجاع'));
       topRow.append(verBadge, labelSpan);
 
       const details = el('p', 'pdp-policy-card__details', badge.details || '');
@@ -86,11 +155,11 @@ export function enhanceProductView(root, productPage, ctx = {}) {
     if (product.device || (Array.isArray(product.compatible_with) && product.compatible_with.length > 0)) {
       const compatCard = el('div', 'pdp-compat-card');
       compatCard.dataset.pdpEnhanced = '1';
-      compatCard.appendChild(el('span', 'pdp-compat-card__title', 'Hardware & fit compatibility'));
+      compatCard.appendChild(el('span', 'pdp-compat-card__title', bi('Hardware & fit compatibility', 'توافق الأجهزة والمقاسات')));
 
       const chips = el('div', 'pdp-compat-chips');
       if (product.device) {
-        chips.appendChild(el('span', 'badge badge--navy', `Device: ${product.device}`));
+        chips.appendChild(el('span', 'badge badge--navy', bi(`Device: ${product.device}`, `الجهاز: ${product.device}`)));
       }
       if (Array.isArray(product.compatible_with)) {
         for (const item of product.compatible_with) {
@@ -107,7 +176,7 @@ export function enhanceProductView(root, productPage, ctx = {}) {
 
     const copilotWrap = el('div', 'pdp-copilot-cta');
     copilotWrap.dataset.pdpEnhanced = '1';
-    const copilotBtn = el('button', 'btn btn--outline btn--block', 'Ask Product & Policy Copilot');
+    const copilotBtn = el('button', 'btn btn--outline btn--block', bi('Ask Product & Policy Copilot', 'اسأل مساعد المنتجات والسياسات'));
     copilotBtn.type = 'button';
     copilotBtn.id = 'pdp-copilot-btn';
     copilotBtn.dataset.action = 'open-product-copilot';
@@ -127,7 +196,7 @@ export function enhanceProductView(root, productPage, ctx = {}) {
         const notCancelled = window.dispatchEvent(ev);
         if (notCancelled && !window.__sightcartCopilotMounted && typeof ctx.showToast === 'function') {
           ctx.showToast(
-            `Copilot bound to ${product.title}. Interactive Copilot drawer activates in Plan 2.`,
+            bi(`Copilot bound to ${product.title}. Interactive Copilot drawer activates in Plan 2.`, `تم ربط المساعد بالمنتج ${product.title}.`),
             { tone: 'info' }
           );
         }
@@ -146,13 +215,13 @@ export function enhanceProductView(root, productPage, ctx = {}) {
     viewStack.querySelectorAll('.pdp-tabs-section').forEach((n) => n.remove());
 
     const tabsSection = el('section', 'pdp-tabs-section');
-    tabsSection.setAttribute('aria-label', 'Product details and return policy');
+    tabsSection.setAttribute('aria-label', bi('Product details and return policy', 'تفاصيل المنتج وسياسة الإرجاع'));
 
     const tablist = el('div', 'platform-tablist');
     tablist.setAttribute('role', 'tablist');
-    tablist.setAttribute('aria-label', 'Product information');
+    tablist.setAttribute('aria-label', bi('Product information', 'معلومات المنتج'));
 
-    const specsTab = el('button', 'platform-tab', 'Specifications');
+    const specsTab = el('button', 'platform-tab', bi('Specifications', 'المواصفات'));
     specsTab.type = 'button';
     specsTab.id = 'pdp-tab-specs';
     specsTab.dataset.tab = 'specs';
@@ -160,7 +229,7 @@ export function enhanceProductView(root, productPage, ctx = {}) {
     specsTab.setAttribute('aria-selected', 'true');
     specsTab.tabIndex = 0;
 
-    const policyTab = el('button', 'platform-tab', 'Return & Exchange Policy');
+    const policyTab = el('button', 'platform-tab', bi('Return & Exchange Policy', 'سياسة الإرجاع والاستبدال'));
     policyTab.type = 'button';
     policyTab.id = 'pdp-tab-policy';
     policyTab.dataset.tab = 'policy';
@@ -168,7 +237,7 @@ export function enhanceProductView(root, productPage, ctx = {}) {
     policyTab.setAttribute('aria-selected', 'false');
     policyTab.tabIndex = -1;
 
-    const careTab = el('button', 'platform-tab', 'Care & Compatibility');
+    const careTab = el('button', 'platform-tab', bi('Care & Compatibility', 'العناية والتوافق'));
     careTab.type = 'button';
     careTab.id = 'pdp-tab-care';
     careTab.dataset.tab = 'care';
@@ -186,7 +255,10 @@ export function enhanceProductView(root, productPage, ctx = {}) {
     const specsSummary = el(
       'p',
       'pdp-tabpanel__text',
-      `${product.title}${product.brand ? ` by ${product.brand}` : ''} · Collection: ${product.collection} · Category: ${product.kind}${product.device ? ` · Device: ${product.device}` : ''}.`
+      bi(
+        `${product.title}${product.brand ? ` by ${product.brand}` : ''} · Collection: ${product.collection} · Category: ${product.kind}${product.device ? ` · Device: ${product.device}` : ''}.`,
+        `${product.title}${product.brand ? ` من ${product.brand}` : ''} · القسم: ${collectionLabel(product.collection, product.collection)}${Object.hasOwn(arabicProductKinds, product.kind) ? ` · الفئة: ${arabicProductKinds[product.kind]}` : ''}${product.device ? ` · الجهاز: ${product.device}` : ''}.`
+      )
     );
     specsPanel.appendChild(specsSummary);
 
@@ -198,12 +270,12 @@ export function enhanceProductView(root, productPage, ctx = {}) {
     const polTitle = el(
       'p',
       'pdp-tabpanel__title',
-      badge ? `${badge.badge_label} (${badge.policy_version})` : 'Standard Sightcart return policy'
+      badge ? `${badge.badge_label} (${badge.policy_version})` : bi('Standard Sightcart return policy', 'سياسة الإرجاع العامة في سايت كارت')
     );
     const polText = el(
       'p',
       'pdp-tabpanel__text',
-      badge?.details || 'Eligible within the active policy window for your order creation date.'
+      badge?.details || bi('Eligible within the active policy window for your order creation date.', 'يمكن الإرجاع خلال المهلة المحددة في السياسة السارية عند إنشاء طلبك.')
     );
     policyPanel.append(polTitle, polText);
 
@@ -215,7 +287,7 @@ export function enhanceProductView(root, productPage, ctx = {}) {
     carePanel.appendChild(el('p', 'pdp-tabpanel__text', buildCareCopy(product)));
     if (Array.isArray(product.compatible_with) && product.compatible_with.length > 0) {
       carePanel.appendChild(
-        el('p', 'pdp-tabpanel__text muted', `Verified compatibility: ${product.compatible_with.join(', ')}`)
+        el('p', 'pdp-tabpanel__text muted', bi(`Verified compatibility: ${product.compatible_with.join(bi(', ', '، '))}`, `التوافق المؤكد: ${product.compatible_with.join('، ')}`))
       );
     }
 
@@ -257,8 +329,8 @@ export function enhanceProductView(root, productPage, ctx = {}) {
         if (!current) return;
         const idx = tabs.indexOf(current);
         let nextIdx = -1;
-        if (ev.key === 'ArrowRight') nextIdx = (idx + 1) % tabs.length;
-        else if (ev.key === 'ArrowLeft') nextIdx = (idx - 1 + tabs.length) % tabs.length;
+        if (ev.key === (language === 'ar' ? 'ArrowLeft' : 'ArrowRight')) nextIdx = (idx + 1) % tabs.length;
+        else if (ev.key === (language === 'ar' ? 'ArrowRight' : 'ArrowLeft')) nextIdx = (idx - 1 + tabs.length) % tabs.length;
         else if (ev.key === 'Home') nextIdx = 0;
         else if (ev.key === 'End') nextIdx = tabs.length - 1;
         if (nextIdx >= 0) {

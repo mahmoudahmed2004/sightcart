@@ -4,15 +4,19 @@ from __future__ import annotations
 
 import hashlib
 import math
+import re
+import unicodedata
+from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 from threading import Lock
 from typing import Literal
 
 from fastembed import SparseTextEmbedding, TextEmbedding
 from py_rust_stemmers import SnowballStemmer
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, TypeAdapter
 from qdrant_client import QdrantClient, models
 
 from .core import Candidate, normalize_query, tokens
@@ -56,6 +60,65 @@ CONTEXT_FILLER = {
     "to",
     "under",
     "with",
+}
+ARABIC_LETTER = re.compile(r"[\u0621-\u063a\u0641-\u064a\u066e-\u06d3]")
+ARABIC_QUERY = re.compile(rf"{ARABIC_LETTER.pattern}|[٠-٩۰-۹]")
+ARABIC_CHARACTERS = str.maketrans(
+    "أإآٱىة٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "اااايه01234567890123456789", "ـ"
+)
+ARABIC_FILLER = {
+    "انا", "اريد", "عايز", "عاوز", "عايزه", "عاوزه", "ابحث", "بحث", "دور",
+    "عن", "في", "من", "مع", "علي", "تحت", "افضل", "ارخص", "او",
+}
+ARABIC_SYNONYMS = {
+    "اباجوره": "مصباح",
+    "ابجوره": "مصباح",
+    "لمبه": "مصباح",
+    "ترابيزه": "طاوله",
+    "تربيزه": "طاوله",
+    "منضده": "طاوله",
+    "موبايل": "هاتف",
+    "موبيل": "هاتف",
+    "موبايلات": "هاتف",
+    "جوال": "هاتف",
+    "تليفون": "هاتف",
+    "تلفون": "هاتف",
+    "ايفون": "iphone",
+    "ايربودز": "airpods",
+    "ايباد": "ipad",
+    "ابل": "apple",
+    "سامسونج": "samsung",
+    "جالاكسي": "galaxy",
+    "اوبو": "oppo",
+    "ريلمي": "realme",
+    "فيفو": "vivo",
+    "برو": "pro",
+    "بلس": "plus",
+    "ماكس": "max",
+    "ميني": "mini",
+    "جراب": "حافظه",
+    "كفر": "حافظه",
+    "كفرات": "حافظه",
+    "كراسي": "كرسي",
+    "كنبه": "اريكه",
+    "كنبات": "اريكه",
+    "شنطه": "حقيبه",
+    "شنط": "حقيبه",
+    "جزمه": "حذاء",
+    "كوتشي": "حذاء",
+    "كوبايا": "كوب",
+    "كوبايه": "كوب",
+    "مقلايه": "مقلاه",
+    "كوره": "كره",
+    "رماديه": "رمادي",
+    "بنيه": "بني",
+    "كونياك": "بني",
+    "لاب": "laptop",
+    "لابتوب": "laptop",
+    "حاسب": "حاسوب",
+    "كمبيوتر": "حاسوب",
+    "كومبيوتر": "حاسوب",
+    "تابلت": "tablet",
 }
 DEVICE_SPECIFIC = {"case", "battery", "charger", "watch"}
 HANDHELD = {"phone", "tablet"}
@@ -125,6 +188,8 @@ class Product(BaseModel):
     device: str = ""
     compatible_with: list[str] = Field(default_factory=list)
     featured: int = 999
+    title_ar: str | None = None
+    description_ar: str | None = None
 
     def pair(self) -> PairProduct:
         return PairProduct(self.title, self.description, self.brand)
@@ -136,6 +201,11 @@ class Product(BaseModel):
 
 class Catalog(BaseModel):
     products: list[Product] = Field(min_length=1)
+
+
+class ArabicProductText(BaseModel):
+    title_ar: str = Field(min_length=1)
+    description_ar: str = Field(min_length=1)
 
 
 @dataclass(frozen=True, slots=True)
@@ -151,7 +221,60 @@ def read_catalog(path: Path) -> list[Product]:
             raise ValueError(f"Catalog {key} values must be unique.")
     if any(product.collection not in COLLECTIONS for product in products):
         raise ValueError("The catalog has an unknown storefront collection.")
+    arabic_path = path.with_name(f"{path.stem}-ar.json")
+    if arabic_path.is_file():
+        localized = TypeAdapter(dict[str, ArabicProductText]).validate_json(arabic_path.read_bytes())
+        for product in products:
+            if text := localized.get(product.slug):
+                product.title_ar = text.title_ar
+                product.description_ar = text.description_ar
     return products
+
+
+def _arabic_terms(text: str) -> frozenset[str]:
+    normalized = unicodedata.normalize("NFKC", text).translate(ARABIC_CHARACTERS)
+    unmarked = "".join(character for character in normalized if not unicodedata.combining(character))
+    unmarked = re.sub(r"\bلاب\s+توب\b", "لابتوب", unmarked)
+    stemmer = SnowballStemmer("arabic")
+    terms = set()
+    for term in set(tokens(unmarked)) - ARABIC_FILLER - CONTEXT_FILLER:
+        # Resolve familiar Arabic spellings of product names before stemming.
+        synonym = ARABIC_SYNONYMS.get(term)
+        if synonym is None and term.startswith("ال"):
+            synonym = ARABIC_SYNONYMS.get(term[2:])
+        word = synonym or term
+        terms.add(stemmer.stem_word(word) if ARABIC_LETTER.search(word) else word)
+    return frozenset(terms)
+
+
+_arabic_product_terms = lru_cache(maxsize=2048)(_arabic_terms)
+
+
+def _arabic_search(query: str, products: Sequence[Product]) -> list[Product]:
+    terms = _arabic_terms(query)
+    if not terms:
+        return []
+    matches = []
+    for product in products:
+        localized_title = _arabic_product_terms(product.title_ar or "")
+        title = localized_title | _arabic_product_terms(f"{product.title} {product.brand} {product.kind}")
+        strong = terms & title
+        weak = (terms - title) & _arabic_product_terms(product.description_ar or "")
+        if strong or weak:
+            matches.append((product, strong, weak, terms == localized_title))
+    if not matches:
+        return []
+    frequency = Counter(term for _, strong, weak, _ in matches for term in strong | weak)
+    weights = {term: math.log1p(len(products) / count) for term, count in frequency.items()}
+    coverage = max(len(strong) + len(weak) for _, strong, weak, _ in matches)
+    scored = []
+    for product, strong, weak, exact in matches:
+        if len(strong) + len(weak) == coverage:
+            title_score = math.fsum(weights[term] for term in strong)
+            description_score = math.fsum(weights[term] for term in weak)
+            scored.append((exact, title_score + 0.35 * description_score, product))
+    scored.sort(key=lambda entry: (not entry[0], -entry[1], entry[2].featured, entry[2].id))
+    return [product for _, _, product in scored]
 
 
 def complement_allowed(anchor: Product, target: Product, *, target_stock: int | None = None) -> bool:
@@ -323,10 +446,12 @@ class StoreEngine:
         normalized = normalize_query(query)
         if not normalized:
             return self.catalog(collection)
-        eligible = [p.id for p in self.catalog(collection) if self._stock_of(p, live_stock) > 0]
-        if not eligible:
+        available = [p for p in self.catalog(collection) if self._stock_of(p, live_stock) > 0]
+        if not available:
             return []
-        where = candidate_filter(eligible)
+        if ARABIC_QUERY.search(query):
+            return _arabic_search(query, available)[:20]
+        where = candidate_filter([product.id for product in available])
         with self.lock:
             dense = None
             lexical = None
@@ -367,6 +492,12 @@ class StoreEngine:
         ]
         if not normalized or not available:
             return None, []
+        if ARABIC_QUERY.search(query):
+            matches = _arabic_search(query, available)
+            if not matches:
+                return None, []
+            topic = matches[0].collection
+            return topic, [product for product in matches if product.collection == topic][:4]
 
         titles = [
             p

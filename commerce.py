@@ -2224,6 +2224,7 @@ class Commerce:
                 prod = self.products.get(int(d["product_id"]))
                 if prod is not None:
                     d["title"] = prod.title
+                    d["title_ar"] = prod.title_ar
                     d["slug"] = prod.slug
                     d["collection"] = prod.collection
                 out.append(d)

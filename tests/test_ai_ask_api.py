@@ -163,6 +163,82 @@ def test_prompt_injection_blocked_before_retrieval_with_400(ai_client):
     assert detail["security"]["blocked"] is True
 
 
+def test_arabic_order_answer_preserves_redaction_and_the_database_version(ai_client):
+    recorded_events: list[dict] = []
+    server.app.state.telemetry.sink = recorded_events.append
+    csrf = _login(ai_client, "ava@sightcart.demo")
+    response = ai_client.post(
+        "/api/ai/ask",
+        json={
+            "query": (
+                "بريدي ava.private@example.com وهاتفي ٠١٠١٢٣٤٥٦٧٨، "
+                "هل في رسوم لو رجّعت السماعات بعد فتحها؟"
+            ),
+            "order_id": "ord-ava-v1-audio",
+            "policy_version": "v2.0",
+        },
+        headers={"X-Sightcart-CSRF": csrf},
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert data["abstained"] is False
+    assert data["intent"] == "order_policy"
+    assert data["policy_version_locked"] == "v1.0"
+    assert "رسوم" in data["answer"] and "0%" in data["answer"]
+    assert "v2.0" not in data["answer"] and "10%" not in data["answer"]
+    assert data["citations"] and {c["version"] for c in data["citations"]} == {"v1.0"}
+    assert "Electronics" in data["citations"][0]["snippet"]
+    assert data["display_query"] == (
+        "بريدي <EMAIL_1> وهاتفي <PHONE_1>، هل في رسوم لو رجّعت السماعات بعد فتحها؟"
+    )
+    assert data["security"]["entity_types"] == {"EMAIL": 1, "PHONE": 1}
+    assert recorded_events[0]["sanitized_query"] == data["display_query"]
+
+
+def test_arabic_policy_answers_include_active_and_comparison_evidence(ai_client):
+    csrf = ai_client.get("/api/auth/me").json()["csrf_token"]
+    headers = {"X-Sightcart-CSRF": csrf}
+    active = ai_client.post(
+        "/api/ai/ask", json={"query": "What is the electronics return window?", "language": "ar"},
+        headers=headers,
+    ).json()
+    assert active["abstained"] is False
+    assert "15" in active["answer"] and "يوم" in active["answer"]
+    assert active["citations"] and {c["version"] for c in active["citations"]} == {"v2.0"}
+
+    comparison = ai_client.post(
+        "/api/ai/ask", json={"query": "إيه الفرق بين سياسة إرجاع الإلكترونيات في v١.٠ وv٢.٠؟"},
+        headers=headers,
+    ).json()
+    assert comparison["abstained"] is False
+    assert comparison["intent"] == "compare_versions"
+    assert "30" in comparison["answer"] and "15" in comparison["answer"]
+    assert {c["version"] for c in comparison["citations"]} == {"v1.0", "v2.0"}
+
+
+def test_arabic_product_compatibility_cites_only_the_selected_sku(ai_client):
+    csrf = ai_client.get("/api/auth/me").json()["csrf_token"]
+    response = ai_client.post(
+        "/api/ai/ask",
+        json={"query": "هل هذا المنتج متوافق مع آيفون 13؟", "product_slug": "apple-magsafe-battery-pack"},
+        headers={"X-Sightcart-CSRF": csrf},
+    ).json()
+    assert response["abstained"] is False
+    assert "متوافق" in response["answer"] and "iphone-13-pro" in response["answer"]
+    assert {c["source"] for c in response["citations"]} == {"sku/apple-magsafe-battery-pack.md"}
+
+
+def test_arabic_unsupported_question_abstains_without_citations(ai_client):
+    csrf = ai_client.get("/api/auth/me").json()["csrf_token"]
+    response = ai_client.post(
+        "/api/ai/ask", json={"query": "إيه حالة الطقس بكرة؟", "order_id": None},
+        headers={"X-Sightcart-CSRF": csrf},
+    ).json()
+    assert response["abstained"] is True
+    assert "موثّقة" in response["answer"]
+    assert response["citations"] == []
+
+
 def test_copilot_ui_assets_and_dom_security_contract(ai_client):
     html = ai_client.get("/").text
     assert 'href="/assets/css/copilot.css"' in html

@@ -9,6 +9,7 @@ from typing import Annotated, Any
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
+from ai.arabic import Language
 from ai.copilot import CopilotService, OrderSnapshot
 from ai.security_gate import SecurityGate
 from ai.telemetry import PrincipalRateLimiter, TelemetryService
@@ -26,6 +27,7 @@ class AskRequest(BaseModel):
     query: str = Field(min_length=1, max_length=2500)
     order_id: str | None = Field(default=None, max_length=120)
     product_slug: str | None = Field(default=None, max_length=160)
+    language: Language | None = None
     # Accepted only so client-spoofed overrides on order queries can be explicitly ignored.
     policy_version: str | None = Field(default=None, max_length=20)
 
@@ -119,10 +121,11 @@ def ai_router() -> APIRouter:
             )
 
         copilot: CopilotService = request.app.state.copilot
-        resp = copilot.ask(
-            body.query,
+        resp = copilot.ask_sanitized(
+            sanitized,
             resolved_order=resolved_order,
             product=product,
+            language=body.language,
         )
         latency_ms = (time.monotonic() - t0) * 1000.0
         telemetry.record_copilot_trace(

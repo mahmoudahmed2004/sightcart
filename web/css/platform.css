@@ -73,7 +73,7 @@ dialog::backdrop {
 }
 
 .auth-dialog__header {
-  padding-right: 42px;
+  padding-inline-end: 42px;
 }
 
 .auth-dialog__title {
@@ -105,12 +105,12 @@ dialog::backdrop {
 }
 
 .password-field__input {
-  padding-right: 68px;
+  padding-inline-end: 68px;
 }
 
 .password-toggle {
   position: absolute;
-  right: 6px;
+  inset-inline-end: 6px;
   top: 50%;
   transform: translateY(-50%);
   min-height: 32px;
@@ -192,7 +192,7 @@ dialog::backdrop {
 }
 
 .persona-card {
-  text-align: left;
+  text-align: start;
   padding: 11px 14px;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
@@ -328,7 +328,7 @@ dialog::backdrop {
 
 .platform-table thead th {
   padding: 12px 14px;
-  text-align: left;
+  text-align: start;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -355,7 +355,7 @@ dialog::backdrop {
   position: sticky;
   inset-inline-start: 0;
   z-index: 1;
-  text-align: left;
+  text-align: start;
   font-weight: 600;
 }
 

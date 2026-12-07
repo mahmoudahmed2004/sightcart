@@ -1,0 +1,135 @@
+.photo-crop {
+  width: min(720px, calc(100% - 32px));
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: clamp(18px, 3vw, 30px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--storefront-line, var(--line));
+  border-radius: 16px;
+  background: var(--white);
+  color: var(--ink);
+  box-shadow: var(--shadow-float);
+}
+
+.photo-crop::backdrop {
+  background: rgb(11 21 54 / 55%);
+}
+
+.photo-crop__title {
+  margin: 0;
+  font-family: var(--font-editorial);
+  font-size: clamp(1.6rem, 3vw, 2.1rem);
+  font-weight: 400;
+  line-height: 1.12;
+}
+
+.photo-crop__description {
+  margin: 8px 0 18px;
+  color: var(--graphite);
+  font-size: 0.9rem;
+}
+
+.photo-crop__preview {
+  display: grid;
+  place-items: center;
+  min-height: 72px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--storefront-photo-matte, var(--g-alt));
+  padding: 10px;
+}
+
+.photo-crop__photo {
+  position: relative;
+  width: min(100%, calc(40vh * var(--crop-photo-ratio)));
+  width: min(100%, calc(40dvh * var(--crop-photo-ratio)));
+  overflow: hidden;
+  background: #fff;
+  line-height: 0;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+}
+
+.photo-crop__photo canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: var(--crop-photo-ratio);
+}
+
+.photo-crop__selection {
+  position: absolute;
+  outline: 2px solid white;
+  outline-offset: -2px;
+  box-shadow: 0 0 0 2048px rgb(11 21 54 / 62%), inset 0 0 0 3px rgb(11 21 54 / 45%);
+  pointer-events: none;
+}
+
+.photo-crop__fields {
+  min-width: 0;
+  margin: 14px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.photo-crop__fields legend {
+  padding: 0;
+  margin-bottom: 7px;
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+
+.photo-crop__field-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.photo-crop__field {
+  display: grid;
+  gap: 4px;
+  color: var(--graphite);
+  font-size: 0.8rem;
+}
+
+.photo-crop__field .field__input {
+  width: 100%;
+  min-width: 0;
+  padding-block: 6px;
+  border-radius: 6px;
+}
+
+.photo-crop__error {
+  margin-block: 10px 0;
+  color: var(--danger-fg);
+  font-size: 0.85rem;
+}
+
+.photo-crop__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+@media (max-width: 480px) {
+  .photo-crop__field-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .photo-crop__actions {
+    justify-content: flex-start;
+  }
+}
+
+@media (forced-colors: active) {
+  .photo-crop__selection {
+    outline-color: Highlight;
+  }
+}

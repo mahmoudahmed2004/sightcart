@@ -263,6 +263,7 @@ def ops_router() -> APIRouter:
                 sku_preview = {
                     "product_id": p.id,
                     "title": p.title,
+                    "title_ar": p.title_ar,
                     "slug": p.slug,
                     "image": p.image,
                     "price_cents": p.price_cents,
@@ -274,6 +275,7 @@ def ops_router() -> APIRouter:
                 item["exchange_sku"] = {
                     "product_id": ep.id,
                     "title": ep.title,
+                    "title_ar": ep.title_ar,
                     "slug": ep.slug,
                     "image": ep.image,
                     "price_cents": ep.price_cents,

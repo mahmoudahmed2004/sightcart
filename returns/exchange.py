@@ -151,6 +151,7 @@ def recommend_smart_exchanges(
                 product_id=cand.id,
                 slug=cand.slug,
                 title=cand.title,
+                title_ar=cand.title_ar,
                 brand=cand.brand,
                 collection=cand.collection,
                 kind=cand.kind,

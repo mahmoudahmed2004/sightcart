@@ -4,6 +4,7 @@
  * and updates header Account / Profile / Ops controls cleanly via textContent.
  */
 
+import { bi } from '/assets/js/i18n.js';
 import {
   authApi,
   onApiAuthError,
@@ -175,24 +176,24 @@ export function syncHeaderSessionControls(snap = getSessionState()) {
     accountBtn.replaceChildren();
     const label = document.createElement('span');
     if (snap.authenticated && snap.user) {
-      label.textContent = snap.user.name || snap.user.email || 'Account';
+      label.textContent = snap.user.name || snap.user.email || bi('Account', 'الحساب');
       accountBtn.appendChild(label);
       if (snap.role === 'ops_reviewer') {
         const badge = document.createElement('span');
         badge.className = 'header-role-pill';
-        badge.textContent = 'Ops';
+        badge.textContent = bi('Ops', 'العمليات');
         accountBtn.appendChild(badge);
       } else if (snap.demo_mode) {
         const badge = document.createElement('span');
         badge.className = 'header-role-pill';
-        badge.textContent = 'Demo';
+        badge.textContent = bi('Demo', 'تجريبي');
         accountBtn.appendChild(badge);
       }
-      accountBtn.setAttribute('aria-label', `Account: ${snap.user.name || snap.user.email}`);
+      accountBtn.setAttribute('aria-label', bi(`Account: ${snap.user.name || snap.user.email}`, `الحساب: ${snap.user.name || snap.user.email}`));
     } else {
-      label.textContent = snap.demo_mode ? 'Sign in / Demo' : 'Sign in';
+      label.textContent = snap.demo_mode ? bi('Sign in / Demo', 'دخول / تجربة') : bi('Sign in', 'تسجيل الدخول');
       accountBtn.appendChild(label);
-      accountBtn.setAttribute('aria-label', 'Sign in or switch demo persona');
+      accountBtn.setAttribute('aria-label', bi('Sign in or switch demo persona', snap.demo_mode ? 'تسجيل الدخول أو التبديل إلى حساب تجريبي' : 'تسجيل الدخول'));
     }
   }
 

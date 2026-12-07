@@ -1,0 +1,1002 @@
+{
+  "essence-mascara-lash-princess": {
+    "title_ar": "ماسكارا Lash Princess من Essence",
+    "description_ar": "ماسكارا تمنح الرموش كثافة وطولاً بتركيبة تدوم طويلاً ولم تُختبر على الحيوانات."
+  },
+  "eyeshadow-palette-with-mirror": {
+    "title_ar": "لوحة ظلال عيون مع مرآة",
+    "description_ar": "تضم درجات متنوعة من ظلال العيون ومرآة مدمجة تسهّل وضع المكياج أثناء التنقل."
+  },
+  "powder-canister": {
+    "title_ar": "عبوة بودرة تثبيت المكياج",
+    "description_ar": "بودرة شفافة مطحونة ناعماً تثبّت المكياج وتخفف اللمعان بلمسة خفيفة ومطفأة."
+  },
+  "red-lipstick": {
+    "title_ar": "أحمر شفاه باللون الأحمر",
+    "description_ar": "أحمر شفاه كلاسيكي بتركيبة كريمية غنية بالصبغة ولون زاهٍ يدوم طويلاً."
+  },
+  "red-nail-polish": {
+    "title_ar": "طلاء أظافر أحمر",
+    "description_ar": "طلاء أظافر سريع الجفاف بدرجة حمراء غنية ولمسة لامعة."
+  },
+  "calvin-klein-ck-one": {
+    "title_ar": "عطر CK One من Calvin Klein",
+    "description_ar": "عطر كلاسيكي للنساء والرجال برائحة منعشة ونظيفة تناسب الاستخدام اليومي."
+  },
+  "chanel-coco-noir-eau-de": {
+    "title_ar": "عطر Coco Noir من Chanel",
+    "description_ar": "عطر يجمع نفحات الجريب فروت والورد وخشب الصندل ويناسب المناسبات المسائية."
+  },
+  "dior-j-adore": {
+    "title_ar": "عطر J’adore من Dior",
+    "description_ar": "عطر زهري يجمع بين الإيلنغ والورد والياسمين."
+  },
+  "dolce-shine-eau-de": {
+    "title_ar": "عطر Dolce Shine من Dolce & Gabbana",
+    "description_ar": "عطر فاكهي زاهٍ بنفحات المانجو والياسمين والأخشاب الفاتحة."
+  },
+  "gucci-bloom-eau-de": {
+    "title_ar": "عطر Gucci Bloom",
+    "description_ar": "عطر زهري بنفحات مسك الروم والياسمين وزهرة الرانغون المتسلقة."
+  },
+  "annibale-colombo-bed": {
+    "title_ar": "سرير Annibale Colombo",
+    "description_ar": "إطار سرير أنيق مصنوع من مواد عالية الجودة لغرفة نوم مريحة."
+  },
+  "annibale-colombo-sofa": {
+    "title_ar": "أريكة Annibale Colombo",
+    "description_ar": "أريكة مريحة لغرفة المعيشة بتصميم أنيق وتنجيد فاخر."
+  },
+  "bedside-table-african-cherry": {
+    "title_ar": "طاولة بجانب السرير من خشب الكرز الأفريقي",
+    "description_ar": "طاولة لغرفة النوم توفر مساحة تخزين يسهل الوصول إليها بجانب السرير."
+  },
+  "knoll-saarinen-executive-conference-chair": {
+    "title_ar": "كرسي اجتماعات إداري Saarinen من Knoll",
+    "description_ar": "كرسي بتصميم عصري مريح يناسب المكتب وغرفة الاجتماعات."
+  },
+  "wooden-bathroom-sink-with-mirror": {
+    "title_ar": "حوض حمام بسطح خشبي ومرآة",
+    "description_ar": "سطح خشبي لحوض الحمام مع مرآة بتصميم متناسق."
+  },
+  "apple": {
+    "title_ar": "تفاح",
+    "description_ar": "تفاح طازج ومقرمش يمكن تناوله كوجبة خفيفة أو إضافته إلى وصفات مختلفة."
+  },
+  "beef-steak": {
+    "title_ar": "شريحة لحم بقري",
+    "description_ar": "شريحة لحم بقري مناسبة للشواء والطهي بدرجة النضج المفضلة."
+  },
+  "cat-food": {
+    "title_ar": "طعام قطط",
+    "description_ar": "طعام مغذٍ للقطط بتركيبة تراعي احتياجاتها الغذائية."
+  },
+  "chicken-meat": {
+    "title_ar": "لحم دجاج",
+    "description_ar": "لحم دجاج طازج وطري يناسب طرق طهي متنوعة."
+  },
+  "cooking-oil": {
+    "title_ar": "زيت طهي",
+    "description_ar": "زيت متعدد الاستخدامات مناسب للقلي والتشويح وتحضير وصفات متنوعة."
+  },
+  "cucumber": {
+    "title_ar": "خيار",
+    "description_ar": "خيار مقرمش ومنعش للسلطات والوجبات الخفيفة والأطباق الجانبية."
+  },
+  "dog-food": {
+    "title_ar": "طعام كلاب",
+    "description_ar": "طعام للكلاب بتركيبة توفر عناصر غذائية أساسية."
+  },
+  "eggs": {
+    "title_ar": "بيض",
+    "description_ar": "بيض طازج للإفطار والطهي والمخبوزات."
+  },
+  "fish-steak": {
+    "title_ar": "شريحة سمك",
+    "description_ar": "شريحة سمك مناسبة للشواء أو الخَبز في الفرن أو التحمير في المقلاة."
+  },
+  "green-bell-pepper": {
+    "title_ar": "فلفل رومي أخضر",
+    "description_ar": "فلفل رومي طازج يضيف اللون والنكهة إلى الأطباق."
+  },
+  "green-chili-pepper": {
+    "title_ar": "فلفل أخضر حار",
+    "description_ar": "فلفل أخضر يضفي مذاقاً حاراً على الوصفات."
+  },
+  "honey-jar": {
+    "title_ar": "برطمان عسل",
+    "description_ar": "عسل طبيعي نقي في برطمان، لتحلية المشروبات أو إضافته إلى الأطعمة."
+  },
+  "ice-cream": {
+    "title_ar": "آيس كريم",
+    "description_ar": "آيس كريم بقوام كريمي يتوفر بنكهات متنوعة."
+  },
+  "juice": {
+    "title_ar": "عصير فواكه",
+    "description_ar": "عصير فواكه منعش يحتوي على فيتامينات."
+  },
+  "kiwi": {
+    "title_ar": "كيوي",
+    "description_ar": "فاكهة كيوي غنية بالعناصر الغذائية للأكل أو لإضافة نكهة استوائية إلى الأطباق."
+  },
+  "lemon": {
+    "title_ar": "ليمون",
+    "description_ar": "ليمون بطعم حمضي منعش للطهي والمخبوزات وتحضير المشروبات."
+  },
+  "milk": {
+    "title_ar": "حليب",
+    "description_ar": "حليب طازج للشرب اليومي أو لإضافته إلى وصفات متنوعة."
+  },
+  "mulberry": {
+    "title_ar": "توت",
+    "description_ar": "ثمار توت حلوة وغنية بالعصارة يمكن تناولها منفردة أو مع الحلوى والحبوب."
+  },
+  "nescafe-coffee": {
+    "title_ar": "قهوة Nescafé",
+    "description_ar": "قهوة من Nescafé تتوفر بخلطات متنوعة لتحضير كوب قهوة غني النكهة."
+  },
+  "potatoes": {
+    "title_ar": "بطاطس",
+    "description_ar": "بطاطس مناسبة للتحمير والهرس والتقديم كطبق جانبي."
+  },
+  "protein-powder": {
+    "title_ar": "مسحوق بروتين",
+    "description_ar": "مسحوق بروتين يمكن إضافته إلى النظام الغذائي لزيادة كمية البروتين."
+  },
+  "red-onions": {
+    "title_ar": "بصل أحمر",
+    "description_ar": "بصل أحمر عطري لإضافة نكهة غنية إلى الأطباق."
+  },
+  "rice": {
+    "title_ar": "أرز",
+    "description_ar": "أرز يناسب أطباقاً متنوعة من مطابخ مختلفة."
+  },
+  "soft-drinks": {
+    "title_ar": "مشروبات غازية",
+    "description_ar": "تشكيلة من المشروبات الغازية المنعشة بنكهات متنوعة."
+  },
+  "strawberry": {
+    "title_ar": "فراولة",
+    "description_ar": "فراولة حلوة وغنية بالعصارة للأكل أو لتحضير الحلويات ومشروبات السموذي."
+  },
+  "water": {
+    "title_ar": "مياه معبأة",
+    "description_ar": "مياه شرب نقية ومنعشة في زجاجة."
+  },
+  "decoration-swing": {
+    "title_ar": "أرجوحة للزينة",
+    "description_ar": "أرجوحة ديكور بتفاصيل دقيقة تضيف لمسة مرحة إلى الغرفة."
+  },
+  "family-tree-photo-frame": {
+    "title_ar": "إطار صور على شكل شجرة العائلة",
+    "description_ar": "إطار متعدد الفتحات لعرض صور أفراد العائلة في مكان واحد."
+  },
+  "house-showpiece-plant": {
+    "title_ar": "نبات صناعي للديكور",
+    "description_ar": "نبات للزينة يضيف لمسة خضراء إلى المنزل من دون الحاجة إلى العناية به."
+  },
+  "plant-pot": {
+    "title_ar": "أصيص نباتات",
+    "description_ar": "أصيص بتصميم بسيط لعرض النباتات داخل المنزل أو في الحديقة."
+  },
+  "table-lamp": {
+    "title_ar": "مصباح طاولة",
+    "description_ar": "مصباح طاولة بتصميم عصري يوفر إضاءة عامة وإضاءة موجهة للقراءة أو العمل."
+  },
+  "bamboo-spatula": {
+    "title_ar": "ملعقة تقليب من الخيزران",
+    "description_ar": "أداة مطبخ من الخيزران لتقليب الطعام وتحريكه وتقديمه."
+  },
+  "black-aluminium-cup": {
+    "title_ar": "كوب ألومنيوم أسود",
+    "description_ar": "كوب ألومنيوم متين باللون الأسود للمشروبات الساخنة والباردة."
+  },
+  "black-whisk": {
+    "title_ar": "مضرب يدوي أسود",
+    "description_ar": "مضرب لخفق المكونات وخلطها بمقبض مريح في اليد."
+  },
+  "boxed-blender": {
+    "title_ar": "خلاط في علبة",
+    "description_ar": "خلاط مدمج وقوي بوظائف متعددة لتحضير السموذي والمخفوقات."
+  },
+  "carbon-steel-wok": {
+    "title_ar": "مقلاة ووك من الفولاذ الكربوني",
+    "description_ar": "مقلاة متينة للقلي السريع والتشويح والقلي الغزير، توزع الحرارة بالتساوي."
+  },
+  "chopping-board": {
+    "title_ar": "لوح تقطيع",
+    "description_ar": "لوح متين يوفر سطحاً آمناً ونظيفاً لتقطيع المكونات وتحضير الطعام."
+  },
+  "citrus-squeezer-yellow": {
+    "title_ar": "عصّارة حمضيات صفراء",
+    "description_ar": "أداة صفراء لاستخراج العصير من الليمون وغيره من الحمضيات."
+  },
+  "egg-slicer": {
+    "title_ar": "قطّاعة بيض",
+    "description_ar": "تقطّع البيض المسلوق إلى شرائح متساوية للسلطات والسندويشات."
+  },
+  "electric-stove": {
+    "title_ar": "موقد كهربائي",
+    "description_ar": "سطح طهي كهربائي محمول للمطابخ الصغيرة أو للاستخدام كموقد إضافي."
+  },
+  "fine-mesh-strainer": {
+    "title_ar": "مصفاة بشبكة دقيقة",
+    "description_ar": "مصفاة للسوائل ولنخل المكونات الجافة في الطهي والمخبوزات."
+  },
+  "fork": {
+    "title_ar": "شوكة مائدة",
+    "description_ar": "شوكة متينة بتصميم مريح للأكل والتقديم اليومي."
+  },
+  "glass": {
+    "title_ar": "كأس زجاجي",
+    "description_ar": "كأس شفاف لتقديم مشروبات متنوعة وإظهار لونها."
+  },
+  "grater-black": {
+    "title_ar": "مبشرة سوداء",
+    "description_ar": "مبشرة بسكاكين حادة لبشر الجبن والخضراوات ومكونات أخرى."
+  },
+  "hand-blender": {
+    "title_ar": "خلاط يدوي",
+    "description_ar": "خلاط يدوي مدمج بمحرك قوي لخلط المكونات وهرسها وتحضير وصفات متنوعة."
+  },
+  "ice-cube-tray": {
+    "title_ar": "قالب مكعبات ثلج",
+    "description_ar": "قالب لصنع مكعبات ثلج بأشكال مختلفة لتبريد المشروبات."
+  },
+  "kitchen-sieve": {
+    "title_ar": "منخل مطبخ",
+    "description_ar": "منخل بشبكة دقيقة لنخل المكونات الجافة أو تصفية المكونات الرطبة."
+  },
+  "knife": {
+    "title_ar": "سكين مطبخ",
+    "description_ar": "سكين بشفرة حادة ومقبض مريح للتقطيع والفرم وتحضير الطعام."
+  },
+  "lunch-box": {
+    "title_ar": "علبة غداء",
+    "description_ar": "علبة يسهل حملها وبها أقسام لفصل الأطعمة المختلفة."
+  },
+  "microwave-oven": {
+    "title_ar": "فرن ميكروويف",
+    "description_ar": "فرن ميكروويف مدمج للطهي السريع وإعادة التسخين وإذابة التجميد."
+  },
+  "mug-tree-stand": {
+    "title_ar": "حامل أكواب على شكل شجرة",
+    "description_ar": "حامل لتنظيم الأكواب وعرضها في متناول اليد مع توفير مساحة في المطبخ."
+  },
+  "pan": {
+    "title_ar": "مقلاة",
+    "description_ar": "مقلاة للقلي والتشويح بطلاء غير لاصق يسهل إخراج الطعام والتنظيف."
+  },
+  "plate": {
+    "title_ar": "طبق مائدة",
+    "description_ar": "طبق متين لتقديم الوجبات اليومية أو للمناسبات."
+  },
+  "red-tongs": {
+    "title_ar": "ملقط مطبخ أحمر",
+    "description_ar": "ملقط باللون الأحمر للإمساك بالطعام أثناء الطهي والتقديم."
+  },
+  "silver-pot-with-glass-cap": {
+    "title_ar": "قدر فضي بغطاء زجاجي",
+    "description_ar": "قدر للسلق والطهي على نار هادئة بغطاء زجاجي لمتابعة الطعام أثناء الطهي."
+  },
+  "slotted-turner": {
+    "title_ar": "ملعقة تقليب مشقوقة",
+    "description_ar": "أداة لقلب الطعام تتيح للسوائل والزيت الزائد التصريف عبر الشقوق."
+  },
+  "spice-rack": {
+    "title_ar": "رف توابل",
+    "description_ar": "منظم لترتيب عبوات التوابل وإبقائها في متناول اليد."
+  },
+  "spoon": {
+    "title_ar": "ملعقة",
+    "description_ar": "ملعقة متينة ومريحة للتحريك والتقديم والتذوق."
+  },
+  "tray": {
+    "title_ar": "صينية تقديم",
+    "description_ar": "صينية لتقديم المشروبات والمقبلات والوجبات الخفيفة."
+  },
+  "wooden-rolling-pin": {
+    "title_ar": "نشّابة خشبية",
+    "description_ar": "نشّابة بسطح أملس ومقابض متينة لفرد العجين بسماكة متساوية."
+  },
+  "yellow-peeler": {
+    "title_ar": "مقشّرة صفراء",
+    "description_ar": "أداة باللون الأصفر لتقشير الفواكه والخضراوات بسهولة."
+  },
+  "apple-macbook-pro-14-inch-space-grey": {
+    "title_ar": "حاسوب Apple MacBook Pro مقاس 14 بوصة بلون Space Grey",
+    "description_ar": "حاسوب محمول بمعالج Apple M1 Pro وشاشة Retina وهيكل أنيق بالرمادي الفضائي."
+  },
+  "asus-zenbook-pro-dual-screen-laptop": {
+    "title_ar": "حاسوب Asus Zenbook Pro بشاشتين",
+    "description_ar": "حاسوب محمول عالي الأداء مزود بشاشتين لتسهيل تعدد المهام والعمل الإبداعي."
+  },
+  "huawei-matebook-x-pro": {
+    "title_ar": "حاسوب Huawei Matebook X Pro",
+    "description_ar": "حاسوب محمول نحيف مزود بشاشة لمس عالية الدقة للاستخدام أثناء التنقل."
+  },
+  "lenovo-yoga-920": {
+    "title_ar": "حاسوب Lenovo Yoga 920",
+    "description_ar": "حاسوب قابل للتحويل بتصميم 2 في 1 ومفصلة مرنة تتيح استخدامه كحاسوب محمول أو جهاز لوحي."
+  },
+  "new-dell-xps-13-9300-laptop": {
+    "title_ar": "حاسوب Dell XPS 13 9300 المحمول",
+    "description_ar": "حاسوب مدمج عالي الأداء بشاشة InfinityEdge تكاد تخلو من الحواف."
+  },
+  "brown-leather-belt-watch": {
+    "title_ar": "ساعة بسوار جلد بني",
+    "description_ar": "ساعة بتصميم كلاسيكي وميناء بسيط وسوار من الجلد الطبيعي باللون البني."
+  },
+  "longines-master-collection": {
+    "title_ar": "ساعة Longines Master Collection",
+    "description_ar": "ساعة أنيقة بتصميم كلاسيكي تشتهر بالدقة والإتقان في الصنع."
+  },
+  "rolex-cellini-date-black-dial": {
+    "title_ar": "ساعة Rolex Cellini Date بميناء أسود",
+    "description_ar": "ساعة كلاسيكية بميناء أسود وآلية لعرض التاريخ."
+  },
+  "rolex-cellini-moonphase": {
+    "title_ar": "ساعة Rolex Cellini Moonphase",
+    "description_ar": "ساعة بتصميم أنيق وآلية لعرض أطوار القمر."
+  },
+  "rolex-datejust": {
+    "title_ar": "ساعة Rolex Datejust",
+    "description_ar": "ساعة كلاسيكية متعددة الاستخدامات تتميز بنافذة للتاريخ وتصميم معروف بالموثوقية."
+  },
+  "rolex-submariner-watch": {
+    "title_ar": "ساعة غوص Rolex Submariner",
+    "description_ar": "ساعة غوص متينة ومقاومة للماء من سلسلة Rolex Submariner."
+  },
+  "amazon-echo-plus": {
+    "title_ar": "مكبر صوت ذكي Amazon Echo Plus",
+    "description_ar": "مكبر صوت بجودة صوت عالية وتحكم صوتي مدمج عبر Alexa، يعمل أيضاً مركزاً للتحكم في أجهزة المنزل الذكية."
+  },
+  "apple-airpods": {
+    "title_ar": "سماعات Apple AirPods اللاسلكية",
+    "description_ar": "سماعات لاسلكية سهلة الاقتران بصوت واضح وتكامل مع Siri للاستماع أثناء التنقل."
+  },
+  "apple-airpods-max-silver": {
+    "title_ar": "سماعات Apple AirPods Max فضية",
+    "description_ar": "سماعات رأس تغطي الأذنين وتوفر صوتاً عالي الدقة وموازنة تكيفية للصوت وإلغاءً نشطاً للضوضاء."
+  },
+  "apple-homepod-mini-cosmic-grey": {
+    "title_ar": "مكبر صوت Apple HomePod Mini بلون رمادي كوني",
+    "description_ar": "مكبر صوت ذكي ومدمج يتكامل مع أجهزة Apple ويدعم تجربة المنزل الذكي."
+  },
+  "apple-iphone-charger": {
+    "title_ar": "شاحن Apple iPhone",
+    "description_ar": "شاحن مصمم لشحن هاتف iPhone بسرعة وكفاءة."
+  },
+  "apple-magsafe-battery-pack": {
+    "title_ar": "بطارية متنقلة Apple MagSafe",
+    "description_ar": "بطارية محمولة تطيل مدة تشغيل هاتف iPhone المتوافق مع MagSafe وتثبت عليه مغناطيسياً."
+  },
+  "apple-watch-series-4-gold": {
+    "title_ar": "ساعة Apple Watch Series 4 ذهبية",
+    "description_ar": "ساعة ذكية بشاشة Retina تراقب نبض القلب وتتابع أنشطة اللياقة البدنية."
+  },
+  "beats-flex-wireless-earphones": {
+    "title_ar": "سماعات أذن لاسلكية Beats Flex",
+    "description_ar": "سماعات أذن مغناطيسية مريحة ببطارية تدوم حتى 12 ساعة."
+  },
+  "iphone-12-silicone-case-with-magsafe-plum": {
+    "title_ar": "حافظة سيليكون iPhone 12 مع MagSafe بلون برقوقي",
+    "description_ar": "حافظة واقية لهاتف iPhone 12 مصنوعة من السيليكون وتدعم تثبيت ملحقات MagSafe بسهولة."
+  },
+  "monopod": {
+    "title_ar": "حامل كاميرا أحادي الساق",
+    "description_ar": "حامل قابل للضبط يساعد على تثبيت الكاميرا عند التقاط الصور الفردية والجماعية وتصوير الفيديو."
+  },
+  "selfie-lamp-with-iphone": {
+    "title_ar": "مصباح سيلفي لهاتف iPhone",
+    "description_ar": "مصباح LED محمول وقابل للضبط، يثبت على iPhone لتحسين إضاءة صور السيلفي ومكالمات الفيديو."
+  },
+  "selfie-stick-monopod": {
+    "title_ar": "عصا سيلفي قابلة للتمديد",
+    "description_ar": "عصا سيلفي قابلة للطي والتمديد للصور الفردية والجماعية، متوافقة مع الهواتف الذكية والكاميرات."
+  },
+  "tv-studio-camera-pedestal": {
+    "title_ar": "قاعدة كاميرا لاستوديو التلفزيون",
+    "description_ar": "قاعدة احترافية تسمح بتحريك كاميرا الاستوديو بسلاسة ودقة للبث والإنتاج."
+  },
+  "attitude-super-leaves-hand-soap": {
+    "title_ar": "صابون يدين Attitude Super Leaves",
+    "description_ar": "صابون طبيعي لليدين بمستخلصات أوراق نباتية ينظف اليدين ويرطبهما."
+  },
+  "olay-ultra-moisture-shea-butter-body-wash": {
+    "title_ar": "غسول جسم Olay Ultra Moisture بزبدة الشيا",
+    "description_ar": "غسول للجسم برغوة غنية وزبدة الشيا لترطيب البشرة وتنعيمها."
+  },
+  "vaseline-men-body-and-face-lotion": {
+    "title_ar": "لوشن Vaseline Men للجسم والوجه",
+    "description_ar": "لوشن سريع الامتصاص صُمم لبشرة الرجال ويوفر ترطيباً يدوم طويلاً."
+  },
+  "iphone-5s": {
+    "title_ar": "هاتف iPhone 5s",
+    "description_ar": "هاتف ذكي من أجيال iPhone الأولى بتصميم مدمج وميزات كانت متقدمة عند طرحه."
+  },
+  "iphone-6": {
+    "title_ar": "هاتف iPhone 6",
+    "description_ar": "هاتف ذكي بشاشة أكبر وأداء محسّن وتصميم أُضيفت إليه ميزات جديدة عند طرحه."
+  },
+  "iphone-13-pro": {
+    "title_ar": "هاتف iPhone 13 Pro",
+    "description_ar": "هاتف ذكي بنظام كاميرات متطور ومعالج عالي الأداء وشاشة واضحة."
+  },
+  "iphone-x": {
+    "title_ar": "هاتف iPhone X",
+    "description_ar": "هاتف ذكي بشاشة OLED تكاد تخلو من الحواف وتقنية Face ID للتعرف على الوجه."
+  },
+  "oppo-a57": {
+    "title_ar": "هاتف Oppo A57",
+    "description_ar": "هاتف ذكي من الفئة المتوسطة بتصميم أنيق يوازن بين الأداء والسعر."
+  },
+  "oppo-f19-pro-plus": {
+    "title_ar": "هاتف Oppo F19 Pro Plus",
+    "description_ar": "هاتف ذكي بميزات تصوير متقدمة وأداء قوي مع تركيز على إمكانات الكاميرا."
+  },
+  "oppo-k1": {
+    "title_ar": "هاتف Oppo K1",
+    "description_ar": "هاتف ذكي من سلسلة Oppo K1 بتصميم أنيق وأداء موثوق."
+  },
+  "realme-c35": {
+    "title_ar": "هاتف Realme C35",
+    "description_ar": "هاتف ذكي اقتصادي يوفر الميزات الأساسية للاستخدام اليومي وأداءً موثوقاً."
+  },
+  "realme-x": {
+    "title_ar": "هاتف Realme X",
+    "description_ar": "هاتف ذكي من الفئة المتوسطة بتصميم نحيف وشاشة واضحة يوازن بين الأداء وإمكانات الكاميرا."
+  },
+  "realme-xt": {
+    "title_ar": "هاتف Realme XT",
+    "description_ar": "هاتف ذكي بمستشعرات كاميرا متطورة لالتقاط الصور ومقاطع الفيديو بجودة عالية."
+  },
+  "samsung-galaxy-s7": {
+    "title_ar": "هاتف Samsung Galaxy S7",
+    "description_ar": "هاتف ذكي بشاشة عالية الدقة وكاميرا قوية وتصميم أنيق."
+  },
+  "samsung-galaxy-s8": {
+    "title_ar": "هاتف Samsung Galaxy S8",
+    "description_ar": "هاتف ذكي مزود بشاشة Infinity Display وإمكانات تصوير متقدمة."
+  },
+  "samsung-galaxy-s10": {
+    "title_ar": "هاتف Samsung Galaxy S10",
+    "description_ar": "هاتف ذكي بشاشة Dynamic AMOLED ونظام كاميرات متعدد الاستخدامات وأداء قوي."
+  },
+  "vivo-s1": {
+    "title_ar": "هاتف Vivo S1",
+    "description_ar": "هاتف ذكي من الفئة المتوسطة بشاشة زاهية ونظام كاميرات مرن وتصميم أنيق."
+  },
+  "vivo-v9": {
+    "title_ar": "هاتف Vivo V9",
+    "description_ar": "هاتف ذكي بشاشة ذات نتوء علوي وكاميرا مزدوجة وتصميم يركز على جودة صور السيلفي."
+  },
+  "vivo-x21": {
+    "title_ar": "هاتف Vivo X21",
+    "description_ar": "هاتف ذكي بمستشعر بصمة مدمج في الشاشة، وشاشة عالية الدقة وإمكانات تصوير متقدمة."
+  },
+  "american-football": {
+    "title_ar": "كرة قدم أمريكية",
+    "description_ar": "كرة بتصميم تقليدي مخصصة للرمي والالتقاط في مباريات كرة القدم الأمريكية."
+  },
+  "baseball-ball": {
+    "title_ar": "كرة بيسبول",
+    "description_ar": "كرة بيسبول قياسية بغطاء جلدي متين للرمي والضرب والالتقاط."
+  },
+  "baseball-glove": {
+    "title_ar": "قفاز بيسبول",
+    "description_ar": "قفاز واقٍ يساعد على التقاط كرة البيسبول والتحكم بها أثناء اللعب."
+  },
+  "basketball": {
+    "title_ar": "كرة سلة",
+    "description_ar": "كرة سلة قياسية للمراوغة والتصويب والتمرير داخل الصالات وخارجها."
+  },
+  "basketball-rim": {
+    "title_ar": "حلقة كرة سلة مع شبكة",
+    "description_ar": "حلقة متينة مع شبكة تثبت على لوحة كرة السلة للتصويب والتسجيل."
+  },
+  "cricket-ball": {
+    "title_ar": "كرة كريكيت",
+    "description_ar": "كرة جلدية صلبة بدرز بارز، للرمي والضرب في مباريات الكريكيت."
+  },
+  "cricket-bat": {
+    "title_ar": "مضرب كريكيت",
+    "description_ar": "مضرب خشبي لضرب كرة الكريكيت يتوفر بمقاسات وتصاميم مختلفة."
+  },
+  "cricket-helmet": {
+    "title_ar": "خوذة كريكيت",
+    "description_ar": "خوذة للاعبي الكريكيت، خصوصاً الضاربين وحارسي الويكيت، للحماية من الكرات السريعة والمرتفعة."
+  },
+  "cricket-wicket": {
+    "title_ar": "ويكيت كريكيت",
+    "description_ar": "مجموعة من ثلاثة أعمدة وعارضتين تشكل الويكيت الذي يحميه الضارب في مباريات الكريكيت."
+  },
+  "feather-shuttlecock": {
+    "title_ar": "ريشة بادمنتون",
+    "description_ar": "ريشة للريشة الطائرة مصنوعة من ريش طبيعي للعب السريع بثبات ودقة."
+  },
+  "football": {
+    "title_ar": "كرة قدم",
+    "description_ar": "كرة قدم قياسية مخصصة للركل والتمرير أثناء اللعب."
+  },
+  "golf-ball": {
+    "title_ar": "كرة غولف",
+    "description_ar": "كرة غولف صغيرة بتجاويف تساعدها على الارتفاع وقطع مسافة أطول عند ضربها."
+  },
+  "iron-golf": {
+    "title_ar": "مضرب غولف حديدي",
+    "description_ar": "مضرب غولف برأس معدني صلب للضربات التقريبية والقصيرة وأساليب لعب أخرى."
+  },
+  "metal-baseball-bat": {
+    "title_ar": "مضرب بيسبول معدني",
+    "description_ar": "مضرب خفيف ومتين من سبائك معدنية للمباريات والتدريب على الضرب."
+  },
+  "tennis-ball": {
+    "title_ar": "كرة تنس",
+    "description_ar": "كرة تنس قياسية مصممة للارتداد والضرب بالمضرب في المباريات والتدريب."
+  },
+  "tennis-racket": {
+    "title_ar": "مضرب تنس",
+    "description_ar": "مضرب بإطار مشدود بالأوتار ومقبض لضرب كرة التنس أثناء اللعب."
+  },
+  "volleyball": {
+    "title_ar": "كرة طائرة",
+    "description_ar": "كرة قياسية للتمرير والإعداد والضرب فوق الشبكة في مباريات الكرة الطائرة."
+  },
+  "black-sun-glasses": {
+    "title_ar": "نظارة شمسية سوداء",
+    "description_ar": "نظارة بإطار أسود وعدسات داكنة توفر حماية من الأشعة فوق البنفسجية."
+  },
+  "classic-sun-glasses": {
+    "title_ar": "نظارة شمسية كلاسيكية",
+    "description_ar": "نظارة بإطار بلون محايد وعدسات تحمي من الأشعة فوق البنفسجية، تناسب مناسبات مختلفة."
+  },
+  "green-and-black-glasses": {
+    "title_ar": "نظارة خضراء وسوداء",
+    "description_ar": "نظارة بتصميم جريء يجمع بين الأخضر والأسود."
+  },
+  "party-glasses": {
+    "title_ar": "نظارة للحفلات",
+    "description_ar": "نظارة بتصاميم مرحة وأطر ملونة تضيف لمسة مميزة إلى إطلالة الحفلات."
+  },
+  "sunglasses": {
+    "title_ar": "نظارة شمسية",
+    "description_ar": "نظارة شمسية بسيطة بتصميم كلاسيكي وحماية من الأشعة فوق البنفسجية."
+  },
+  "ipad-mini-2021-starlight": {
+    "title_ar": "جهاز لوحي iPad Mini 2021 بلون Starlight",
+    "description_ar": "جهاز لوحي مدمج من Apple بشاشة Retina ومعالج من فئة A وتصميم نحيف."
+  },
+  "samsung-galaxy-tab-s8-plus-grey": {
+    "title_ar": "جهاز لوحي Samsung Galaxy Tab S8 Plus رمادي",
+    "description_ar": "جهاز لوحي يعمل بنظام Android، بشاشة AMOLED كبيرة ومعالج قوي ودعم لقلم S Pen."
+  },
+  "samsung-galaxy-tab-white": {
+    "title_ar": "جهاز لوحي Samsung Galaxy Tab أبيض",
+    "description_ar": "جهاز لوحي بنظام Android وشاشة زاهية وبطارية طويلة العمر لمهام متنوعة."
+  },
+  "iwc-ingenieur-automatic-steel": {
+    "title_ar": "ساعة IWC Ingenieur Automatic Steel",
+    "description_ar": "ساعة بهيكل من الفولاذ المقاوم للصدأ وحركة أوتوماتيكية تجمع بين الدقة والمتانة."
+  },
+  "rolex-cellini-moonphase-191": {
+    "title_ar": "ساعة Rolex Cellini Moonphase",
+    "description_ar": "ساعة أنيقة تعرض أطوار القمر وتبرز تفاصيل الصناعة التي تشتهر بها Rolex."
+  },
+  "rolex-datejust-women": {
+    "title_ar": "ساعة نسائية Rolex Datejust",
+    "description_ar": "ساعة نسائية بتصميم كلاسيكي وآلية لعرض التاريخ."
+  },
+  "watch-gold-for-women": {
+    "title_ar": "ساعة نسائية ذهبية",
+    "description_ar": "ساعة نسائية بعلبة مطلية بالذهب وتصميم أنيق."
+  },
+  "women-s-wrist-watch": {
+    "title_ar": "ساعة يد نسائية",
+    "description_ar": "ساعة يومية بتصميم بسيط وأنيق وسوار مريح يناسب أزياء متنوعة."
+  },
+  "rivet-ashworth-armless-velvet-accent-chair-21-6-w-navy-b0728nw8fp": {
+    "title_ar": "كرسي Ashworth من Rivet بلا مسندَي ذراعين، مخمل كحلي، عرض 21.6 بوصة",
+    "description_ar": "كرسي مخملي بتصميم مدمج وزوايا واضحة، يناسب ركن غرفة المعيشة أو النوم. الأبعاد: 21.6 بوصة عرضاً × 27.2 بوصة عمقاً × 32.3 بوصة ارتفاعاً."
+  },
+  "rivet-aiden-tufted-mid-century-modern-leather-accent-chair-35-4-w-cognac-b075x2wn27": {
+    "title_ar": "كرسي Aiden من Rivet بجلد مبطّن بني كونياك، عرض 35.4 بوصة",
+    "description_ar": "كرسي جلد بني مستوحى من تصاميم منتصف القرن، بوسادة مقعد عميقة ووسادة ظهر وأرجل خشبية مدببة. الأبعاد: 35.4 بوصة عرضاً × 36.2 بوصة عمقاً × 30.3 بوصة ارتفاعاً."
+  },
+  "ravenna-home-ryleigh-rounded-mid-century-barrel-accent-chair-27-5-w-charcoal-grey-b07dbhckj5": {
+    "title_ar": "كرسي Ryleigh مستدير من Ravenna Home، رمادي فحمي، عرض 27.5 بوصة",
+    "description_ar": "كرسي بظهر مقوّس وهيكل وأرجل من الخشب، منجّد ببوليستر بمظهر باهت خفيف وحشوة إسفنجية وحواف مزينة بمسامير تنجيد."
+  },
+  "rivet-willard-contemporary-accent-lounge-chair-26-w-slate-b07j2r9y7f": {
+    "title_ar": "كرسي استرخاء Willard من Rivet، رمادي أردوازي، عرض 26 بوصة",
+    "description_ar": "كرسي بتنجيد ناعم وزوايا بارزة وأرجل معدنية سوداء رفيعة ومتينة. الأبعاد الكلية 26 × 30 × 34 بوصة، وارتفاع المقعد 17.32 بوصة وعمقه 20.47 بوصة."
+  },
+  "strathwood-falkner-dining-arm-chairs-set-of-2-b000hbvngm": {
+    "title_ar": "طقم كرسيَي سفرة Falkner من Strathwood بمسندَي ذراعين",
+    "description_ar": "كرسيان للاستخدام الخارجي بإطار ألومنيوم مصبوب خفيف ومتين، مطلي بالأسود، ووسائد مقاومة للعوامل الجوية بأغطية أوليفين 100% وأربطة للتثبيت."
+  },
+  "strathwood-naples-sling-arm-chair-set-of-2-b000hbvo5w": {
+    "title_ar": "طقم كرسيَي Naples من Strathwood بمقعد قماشي ومسندَي ذراعين",
+    "description_ar": "كرسيان للاستخدام الخارجي بمقعدين من القماش المشدود وإطارين من الألومنيوم المصبوب الخفيف والمتين."
+  },
+  "strathwood-naples-sling-swivel-arm-chair-b000hbykwg": {
+    "title_ar": "كرسي Naples دوّار من Strathwood بمقعد قماشي ومسندَي ذراعين",
+    "description_ar": "كرسي خارجي دوّار بإطار من الألومنيوم المصبوب الخفيف والمتين ومقعد من القماش المشدود."
+  },
+  "strathwood-falkner-dining-side-chair-set-of-2-b000k6gk0i": {
+    "title_ar": "طقم كرسيَي سفرة Falkner من Strathwood",
+    "description_ar": "كرسيان للاستخدام الخارجي بهيكل ألومنيوم مصبوب أسود وخفيف، مع وسائد مقاومة للعوامل الجوية بأغطية أوليفين 100% ويمكن تثبيتها بأربطة قماشية."
+  },
+  "strathwood-adjustable-beach-and-pool-lounge-chair-caribbean-blue-b000w8rywm": {
+    "title_ar": "كرسي استرخاء قابل للضبط للشاطئ والمسبح من Strathwood، أزرق كاريبي",
+    "description_ar": "كرسي بهيكل معلّق وأرجل فولاذية وإطار ألومنيوم خفيف، يتحمل وزناً يصل إلى 225 رطلاً."
+  },
+  "pinzon-hardwood-lounge-chair-with-sand-polyblend-upholstery-java-b0011mxvlq": {
+    "title_ar": "كرسي استرخاء من خشب البتولا من Pinzon، بلون Java وتنجيد رملي",
+    "description_ar": "كرسي بهيكل من خشب البتولا الصلب بتشطيب بني Java وتنجيد رملي من مزيج البوليستر."
+  },
+  "pinzon-kinzie-leather-dining-chair-cream-b001bq1q9g": {
+    "title_ar": "كرسي سفرة Kinzie من Pinzon بجلد كريمي",
+    "description_ar": "طقم من كرسيَي سفرة بهيكل من خشب البلوط الصلب بقشرة خشب المران وتنجيد كامل من الجلد المعاد تكوينه."
+  },
+  "strathwood-padre-all-weather-wicker-stackable-chair-set-of-2-b002kmi98g": {
+    "title_ar": "طقم كرسيَي Padre من Strathwood بخوص صناعي قابل للتكديس",
+    "description_ar": "كرسيان خارجيان بمسندَي ذراعين، بهيكل ألومنيوم خفيف مكسو بخوص راتنجي مقاوم للعوامل الجوية والبهتان."
+  },
+  "ashley-furniture-signature-design-leahlyn-dining-upholstered-side-chair-pierced-splat-back-set-b00eul2b16": {
+    "title_ar": "طقم كرسيَي سفرة Leahlyn من Signature Design by Ashley بتنجيد وظهر مفرّغ، بني متوسط",
+    "description_ar": "كرسيان من الخشب والخشب المصنّع والقشرة، بأرجل مشكّلة ومقاعد مبطنة بتنجيد منقوش بألوان محايدة."
+  },
+  "strathwood-all-weather-wicker-deep-seating-outdoor-recliner-b00gbujf3g": {
+    "title_ar": "كرسي استرخاء خارجي قابل للإمالة من Strathwood بخوص صناعي",
+    "description_ar": "كرسي خارجي يتحول إلى مقعد استلقاء حسب زاوية الإمالة. مصنوع من خوص راتنجي بني داكن منسوج يدوياً ومقاوم للعوامل الجوية."
+  },
+  "strathwood-whidbey-cast-aluminum-dining-arm-chair-set-of-2-b00gbvdlmq": {
+    "title_ar": "طقم كرسيَي سفرة Whidbey من Strathwood بألومنيوم مصبوب ومسندَي ذراعين",
+    "description_ar": "كرسيان للأماكن الخارجية من الألومنيوم المصبوب الخفيف والمتين، بتشطيب يدوي متعدد المراحل."
+  },
+  "amazonbasics-office-chair-b016id34bo": {
+    "title_ar": "كرسي مكتب AmazonBasics",
+    "description_ar": "كرسي عمل بتصميم مريح وتنجيد قماشي أسود، مع حشوة في المقعد والظهر للدعم طوال اليوم."
+  },
+  "rivet-farr-lotus-accent-chair-felt-grey-b071fmsych": {
+    "title_ar": "كرسي Farr Lotus من Rivet بتنجيد لباد رمادي",
+    "description_ar": "كرسي بقاعدة من الفولاذ المقاوم للصدأ وجوانب وظهر مدعّمة بالخشب الرقائقي. الأبعاد: 33.9 بوصة عمقاً × 39.8 بوصة عرضاً × 33.9 بوصة ارتفاعاً."
+  },
+  "stone-beam-lummi-modern-armless-living-room-accent-chair-21-6-w-shell-b071pdykyb": {
+    "title_ar": "كرسي Lummi من Stone & Beam بلا مسندَي ذراعين، لون Shell، عرض 21.6 بوصة",
+    "description_ar": "كرسي عصري لغرفة المعيشة أو النوم بقماش ناعم مصقول. الأبعاد: 29.9 بوصة عمقاً × 21.6 بوصة عرضاً × 32.7 بوصة ارتفاعاً."
+  },
+  "strathwood-falkner-72-inch-dining-table-with-umbrella-hole-b000hc0e16": {
+    "title_ar": "طاولة سفرة Falkner من Strathwood مقاس 72 بوصة بفتحة مظلة",
+    "description_ar": "طاولة خارجية تتسع لستة أشخاص، مصنوعة من الألومنيوم المصبوب الخفيف والمتين بتشطيب أسود."
+  },
+  "strathwood-sanibel-cast-aluminum-balcony-table-b000hvgjmk": {
+    "title_ar": "طاولة شرفة Sanibel من Strathwood بألومنيوم مصبوب",
+    "description_ar": "طاولة للشرفة والاستخدام الخارجي، مصنوعة من الألومنيوم المصبوب الخفيف والمتين."
+  },
+  "pinzon-dark-wedge-coffee-table-b000wsizc0": {
+    "title_ar": "طاولة قهوة Wedge من Pinzon بلون خشبي داكن",
+    "description_ar": "طاولة قهوة مستطيلة بتصميم مستوحى من الطراز القديم ومساحة تخزين، مصنوعة من خشب البتولا الصلب بتشطيب بني وينجي."
+  },
+  "pinzon-ellington-3-piece-set-wood-coffee-java-b0011mxvmu": {
+    "title_ar": "طقم طاولات قهوة Ellington من Pinzon، 3 قطع خشبية بلون Java",
+    "description_ar": "طقم موفّر للمساحة تدخل فيه الطاولتان الصغيرتان أسفل الكبيرة. الهياكل من خشب البتولا الصلب مع قشرة من خشب المران بتشطيب بني Java."
+  },
+  "strathwood-grand-isle-48-inch-round-dining-table-with-umbrella-hole-b002kmi97w": {
+    "title_ar": "طاولة سفرة مستديرة Grand Isle من Strathwood، 48 بوصة، بفتحة مظلة",
+    "description_ar": "طاولة طعام خارجية بفتحة لمظلة وهيكل خفيف وقوي من الألومنيوم المصبوب المطلي بالأسود."
+  },
+  "strathwood-garden-furniture-padre-all-weather-wicker-poly-rattan-48-inch-122-cm-round-dining-ta-b002kmi990": {
+    "title_ar": "طاولة سفرة مستديرة Padre من Strathwood بخوص مقاوم للعوامل الجوية، 48 بوصة / 122 سم",
+    "description_ar": "طاولة حديقة بلون الإسبريسو، بهيكل ألومنيوم خفيف ومتين مكسو بخوص راتنجي مقاوم للبهتان وتأثير الطقس."
+  },
+  "strathwood-griffen-all-weather-garden-furniture-wicker-poly-rattan-folding-tray-table-natural-b00gbun94w": {
+    "title_ar": "طاولة صينية Griffen من Strathwood بخوص طبيعي اللون وقابلة للطي",
+    "description_ar": "طاولة صينية للاستخدام الخارجي من خوص صناعي متين قليل الصيانة ومقاوم للعوامل الجوية. تحتاج إلى تركيب بسيط."
+  },
+  "strathwood-whidbey-cast-aluminum-round-dining-table-b00gbvdk40": {
+    "title_ar": "طاولة سفرة مستديرة Whidbey من Strathwood بألومنيوم مصبوب",
+    "description_ar": "طاولة تتسع لأربعة أشخاص، بفتحة مظلة قطرها بوصتان في الوسط. الهيكل من الألومنيوم المصبوب الخفيف المقاوم للصدأ."
+  },
+  "ameriwood-home-carver-end-table-gray-sonoma-oak-b01n3mbckt": {
+    "title_ar": "طاولة جانبية Carver من Ameriwood Home، رمادي وبلوط Sonoma",
+    "description_ar": "طاولة بجانب الأريكة لإبقاء الأغراض في متناول اليد. أبعادها 20.1 × 20.1 × 23.3 بوصة ووزنها 25.3 رطلاً. تحتاج إلى تركيب ويُفضّل أن يركّبها شخصان بالغان."
+  },
+  "amazon-brand-movian-aggol-lift-top-coffee-table-with-1-shelf-50-x-100-x-44cm-white-b01ncor0vz": {
+    "title_ar": "طاولة قهوة Aggol من Movian بسطح يرتفع ورف واحد، بيضاء، 50 × 100 × 44 سم",
+    "description_ar": "طاولة بسطح قابل للرفع ورف للتخزين وتشطيب ميلامين أبيض بسيط. أبعادها 50 × 100 × 44 سم."
+  },
+  "rivet-bristol-natural-edge-black-metal-side-table-walnut-b072zlcb3m": {
+    "title_ar": "طاولة جانبية Bristol من Rivet بحافة طبيعية، خشب جوز ومعدن أسود",
+    "description_ar": "سطح خشبي بحافة طبيعية على ثلاث أرجل معدنية. قد يختلف الارتفاع قليلاً من قطعة لأخرى. الأبعاد: 18.9 × 18.9 × 18.2 بوصة."
+  },
+  "rivet-king-street-industrial-tv-media-console-table-with-three-drawers-black-metal-and-wood-gla-b072zmt5sd": {
+    "title_ar": "طاولة تلفزيون King Street من Rivet بثلاثة أدراج، معدن أسود وخشب وزجاج",
+    "description_ar": "وحدة تلفزيون خشبية بإطار معدني وسطح زجاجي مقسّى للشاشة العريضة، مع رف لأجهزة الصوت والفيديو. الأبعاد: 59.1 × 15.7 × 15.7 بوصة."
+  },
+  "stone-beam-bateman-casual-rustic-wood-bedside-table-nightstand-brass-hardware-24-inch-wide-brow-b075z8gz9x": {
+    "title_ar": "طاولة بجانب السرير Bateman من Stone & Beam بخشب بني وتفاصيل نحاسية، عرض 24 بوصة",
+    "description_ar": "طاولة بطابع ريفي من قشرة الأكاسيا وخشبي المطاط والحور. الأبعاد: 24 بوصة عرضاً × 17 بوصة عمقاً × 24 بوصة ارتفاعاً. ارتفاع الأرجل 6.75 بوصة."
+  },
+  "strathwood-led-grill-light-with-stand-b000buu45k": {
+    "title_ar": "مصباح شواء LED من Strathwood مع حامل",
+    "description_ar": "مصباح LED خارجي للشواء بحامل قابل للفصل وبنية من الفولاذ المقاوم للصدأ درجة 304 لمقاومة العوامل الجوية."
+  },
+  "stone-beam-glass-column-brass-floor-lamp-with-bulb-linen-shade-13-0-x-13-0-x-59-0-brushed-brass-b07374sbfn": {
+    "title_ar": "مصباح أرضي من Stone & Beam بعمود زجاجي ونحاس مصقول، 13 × 13 × 59 بوصة",
+    "description_ar": "مصباح للاستخدام الداخلي بعمود زجاجي ونحاس مصقول وغطاء من الكتان المحبّب. اللمبة مرفقة."
+  },
+  "rivet-lux-bendable-arm-marble-and-brass-table-desk-lamp-with-light-bulb-22-5-inches-glass-shade-b073p3562j": {
+    "title_ar": "مصباح طاولة Lux من Rivet بذراع مرنة وقاعدة رخامية، 22.5 بوصة",
+    "description_ar": "مصباح مكتب بذراع قابلة للثني لتوجيه الضوء، مع قاعدة رخامية وتفاصيل نحاسية وغطاء زجاجي. اللمبة مرفقة."
+  },
+  "stone-beam-modern-crystal-glass-rectangle-table-desk-lamp-with-bulb-and-white-shade-18-x-12-x-1-b073p3nk7t": {
+    "title_ar": "مصباح طاولة مستطيل من Stone & Beam بالزجاج الكريستالي، 18 × 12 × 12 بوصة",
+    "description_ar": "مصباح عصري بقاعدة ضيقة من الرخام الأبيض والزجاج الكريستالي الشفاف وغطاء قماشي أبيض. اللمبة مرفقة."
+  },
+  "stone-beam-modern-criss-cross-lamp-with-bulb-21-5-h-black-b075x12qv9": {
+    "title_ar": "مصباح أسود من Stone & Beam بقاعدة متقاطعة، ارتفاع 21.5 بوصة",
+    "description_ar": "مصباح بتصميم متقاطع قطره 13 بوصة وارتفاعه 21.5 بوصة. اللمبة مرفقة."
+  },
+  "stone-beam-leland-modern-textured-table-lamp-with-bulb-24-5-h-grey-b075x1t517": {
+    "title_ar": "مصباح طاولة Leland من Stone & Beam بسطح محبّب، رمادي، ارتفاع 24.5 بوصة",
+    "description_ar": "مصباح رمادي بتصميم عصري وملمس بارز. قطره 15 بوصة وارتفاعه 24.5 بوصة، واللمبة مرفقة."
+  },
+  "rivet-mid-century-modern-2-light-living-room-floor-lamp-with-integrated-led-61-inches-matte-bla-b07b4sc9n7": {
+    "title_ar": "مصباح أرضي Rivet بوحدتَي LED مدمجتين، أسود مطفأ ونحاس معتّق، 61 بوصة",
+    "description_ar": "مصباح لغرفة المعيشة برأسين يمكن توجيه كل منهما إلى اتجاه مختلف، ومفتاح تشغيل مستقل لكل رأس. الأبعاد التفصيلية: 9.9 × 11.6 × 61.25 بوصة."
+  },
+  "stone-beam-alexa-enabled-lamp-76-x-56-x-15-5-brass-b07b4yyc31": {
+    "title_ar": "مصباح من Stone & Beam يدعم Alexa، نحاسي، 76 × 56 × 15.5 بوصة",
+    "description_ar": "مصباح بتشطيب نحاسي يدعم التحكم عبر Alexa. أبعاده 76 × 56 × 15.5 بوصة."
+  },
+  "stone-beam-mh103137-rivet-cylinder-lamp-table-14-x-14-x-22-paint-plating-b07b4z9pwf": {
+    "title_ar": "مصباح طاولة أسطواني Rivet من Stone & Beam، طراز MH103137",
+    "description_ar": "مصباح طاولة أسطواني بتشطيب يجمع الطلاء والتكسية المعدنية. الأبعاد: 14 × 14 × 22 بوصة."
+  },
+  "stone-beam-modern-art-deco-living-room-table-desk-lamp-with-light-bulb-6-x-6-x-24-inches-brass-b07b4zxkfq": {
+    "title_ar": "مصباح طاولة من Stone & Beam بطراز آرت ديكو، نحاسي بغطاء كتاني، 6 × 6 × 24 بوصة",
+    "description_ar": "مصباح مستوحى من طراز عشرينيات القرن الماضي، بأنابيب معدنية متفاوتة الارتفاع وقاعدة شفافة. اللمبة مرفقة."
+  },
+  "ravenna-home-glass-stacked-ball-living-room-floor-lamp-with-led-light-bulb-59-75-inches-dark-br-b07dbcg1q2": {
+    "title_ar": "مصباح أرضي من Ravenna Home بكرات زجاجية، برونزي داكن، ارتفاع 59.75 بوصة",
+    "description_ar": "مصباح معدني بتشطيب برونزي داكن وكرات زجاجية صلبة متراصة وغطاء كتاني أبيض. لمبة LED مرفقة."
+  },
+  "ravenna-home-swing-arm-living-room-floor-lamp-with-led-light-bulb-58-inches-brushed-steel-b07dbdv3fh": {
+    "title_ar": "مصباح أرضي من Ravenna Home بذراع متحركة، فولاذ مصقول، ارتفاع 58 بوصة",
+    "description_ar": "مصباح أرضي بقاعدة معدنية وذراع تدور لتوجيه الضوء، وغطاء كتاني صلب باللون الأبيض المائل للعاجي. لمبة LED مرفقة."
+  },
+  "ravenna-home-modern-round-table-lamp-with-led-light-bulb-17-50-inches-chrome-with-clear-glass-b07dbhb6b5": {
+    "title_ar": "مصباح طاولة مستدير من Ravenna Home بالكروم والزجاج الشفاف، 17.50 بوصة",
+    "description_ar": "مصباح عصري بقاعدة معدنية بتشطيب كروم وزجاج شفاف وغطاء قماشي أبيض. لمبة LED مرفقة."
+  },
+  "ravenna-home-metal-adjustable-pharmacy-table-desk-lamp-with-led-light-bulb-29-75-inches-brushed-b07dbhb6d4": {
+    "title_ar": "مصباح طاولة قابل للضبط من Ravenna Home بنيكل مصقول، 29.75 بوصة",
+    "description_ar": "مصباح مكتب معدني مستوحى من مصابيح الصيدليات التقليدية بتشطيب نيكل مصقول. لمبة LED مرفقة."
+  },
+  "stainless-steel-fish-spatula-b000m4yeds": {
+    "title_ar": "ملعقة تقليب سمك من الفولاذ المقاوم للصدأ",
+    "description_ar": "ملعقة برأس عريض لتقليب السمك، مصنوعة بالكامل من الفولاذ المقاوم للصدأ."
+  },
+  "pinzon-8-cup-coffee-press-metalic-red-b000uczfsu": {
+    "title_ar": "مكبس قهوة Pinzon سعة 8 أكواب، أحمر معدني",
+    "description_ar": "مكبس لتحضير القهوة سعة 8 أكواب بتشطيب أحمر معدني من Pinzon، إحدى علامات Amazon."
+  },
+  "falksson-glitter-party-cake-stand-25-cm-b000wi9cta": {
+    "title_ar": "حامل كعكة للحفلات من falksson بلمسة لامعة، 25 سم",
+    "description_ar": "حامل كعكة قطره 25 سم بتشطيب لامع لتقديم الحلوى في الحفلات."
+  },
+  "pinzon-wine-openers-with-foil-cutter-and-corkscrew-b001jah4yk": {
+    "title_ar": "فتّاحات زجاجات نبيذ Pinzon مع قاطع رقائق ولولب فلين",
+    "description_ar": "طقم لفتح زجاجات النبيذ يتضمن أداة لقص الغلاف المعدني ولولباً لسحب السدادة الفلينية."
+  },
+  "amazonbasics-18-piece-dinnerware-set-service-for-6-and-rubbermaid-no-slip-silverware-organizer-b01meebcha": {
+    "title_ar": "طقم مائدة AmazonBasics من 18 قطعة يتسع لـ6 أشخاص مع منظم Rubbermaid",
+    "description_ar": "حزمة تضم طقم مائدة من البورسلين بدرجة AB ومنظم أدوات مائدة أسود كبير غير قابل للانزلاق. قياس المنظم 1.9 × 11.9 × 15.1 كما هو مدوّن على العبوة. خالٍ من BPA."
+  },
+  "amazonbasics-water-filters-for-amazonbasics-brita-pitchers-6-pack-b06xygw6df": {
+    "title_ar": "فلاتر مياه AmazonBasics لأباريق AmazonBasics وBrita، 6 قطع",
+    "description_ar": "ستة فلاتر بديلة للأباريق. يُفعّل كل فلتر قبل الاستخدام الأول بغمره في ماء بارد وهزّه برفق لمدة 10–15 ثانية، دون نقع إضافي."
+  },
+  "amazon-brand-solimo-24-piece-stainless-steel-cutlery-set-vintage-contains-6-table-spoons-6-tea-b06xzn5pj3": {
+    "title_ar": "طقم أدوات مائدة Solimo من الفولاذ المقاوم للصدأ، 24 قطعة، فضي",
+    "description_ar": "طقم بطابع كلاسيكي من الفولاذ المقاوم للصدأ المخصص لملامسة الطعام. يتضمن 6 ملاعق مائدة و6 ملاعق شاي و6 شوكات و6 ملاعق شوربة."
+  },
+  "amazon-brand-solimo-750-watt-pop-up-toaster-white-b071k5zll7": {
+    "title_ar": "محمصة خبز Solimo أوتوماتيكية بقدرة 750 واط، بيضاء",
+    "description_ar": "محمصة لشريحتين، بمساحة تحميص 12.4 × 10.5 سم تناسب معظم شرائح الخبز العادية."
+  },
+  "amazon-brand-solimo-thermal-stainless-steel-flask-500-ml-b072ww22sx": {
+    "title_ar": "قارورة حرارية Solimo من الفولاذ المقاوم للصدأ، 500 مل",
+    "description_ar": "جسم معزول يحافظ على المشروبات ساخنة أو باردة، مع غطاء يفتح بالضغط ومصمم للحد من التسرب."
+  },
+  "amazon-brand-solimo-3-piece-stainless-steel-sauce-pan-set-b072wx4nbz": {
+    "title_ar": "طقم قدور صلصة Solimo من الفولاذ المقاوم للصدأ، 3 قطع",
+    "description_ar": "ثلاثة قدور من الفولاذ المقاوم للصدأ المخصص لملامسة الطعام، بأقطار 14 و16 و18 سم."
+  },
+  "amazonbasics-h11-vacuum-dust-bags-with-odour-control-for-hoover-pack-of-4-b073hjm3l4": {
+    "title_ar": "أكياس غبار AmazonBasics للمكنسة Hoover، طراز H11، 4 قطع",
+    "description_ar": "عبوة من أربعة أكياس غبار بديلة للمكنسة Hoover بتقنية للتحكم في الروائح."
+  },
+  "amazonbasics-pre-seasoned-cast-iron-5-piece-kitchen-cookware-set-pots-and-pans-b073q9gt4n": {
+    "title_ar": "طقم أواني طهي AmazonBasics من الحديد الزهر المعالج مسبقاً، 5 قطع",
+    "description_ar": "يتضمن صفيحة شواء 10.5 بوصة ومقلاتين 8 و10.25 بوصة وقدراً 10.25 بوصة بغطاء. يحتفظ بالحرارة ويوزعها بالتساوي، ويدخل الفرن حتى 500 درجة فهرنهايت. يُغسل يدوياً ولا يحتوي على طبقة مانعة للالتصاق."
+  },
+  "365-everyday-value-plastic-cups-16-fl-oz-20-ct-b074mf89t4": {
+    "title_ar": "أكواب بلاستيكية 365 Everyday Value سعة 16 أونصة سائلة، 20 كوباً",
+    "description_ar": "عبوة من 20 كوباً بلاستيكياً من Whole Foods Market. صنع في الولايات المتحدة وقد يختلف شكل العبوة."
+  },
+  "amazonbasics-12-oz-compostable-pla-laminated-hot-paper-cup-1-000-count-b0753qdypk": {
+    "title_ar": "أكواب ورقية للمشروبات الساخنة من AmazonBasics، 12 أونصة، 1000 كوب",
+    "description_ar": "أكواب ورقية معزولة بطبقة PLA قابلة للتحلل في ظروف التسميد، لتقديم المشروبات الساخنة. تتضمن العبوة 1000 كوب."
+  },
+  "amazon-brand-the-fix-love-mini-top-handle-crossbody-bag-navy-b06xpfnlvc": {
+    "title_ar": "حقيبة كروس صغيرة Love من The Fix بمقبض علوي، كحلية",
+    "description_ar": "حقيبة من الجلد الصناعي بغطاء متعدد الطبقات وتفاصيل من الشمواه وجوانب قابلة للتمدد. حزام الكتف قابل للتعديل."
+  },
+  "amazonbasics-travel-suitcase-blue-b0711kx78k": {
+    "title_ar": "حقيبة سفر ناعمة AmazonBasics، زرقاء",
+    "description_ar": "حقيبة سفر زرقاء بجسم ناعم يمكن طيه لتوفير مساحة التخزين، وتتوافر بمقاسات متعددة."
+  },
+  "amazonbasics-hardside-spinner-luggage-20-inch-carry-on-cabin-size-light-blue-b0727xs1xc": {
+    "title_ar": "حقيبة سفر صلبة AmazonBasics بعجلات دوّارة، 20 بوصة، أزرق فاتح",
+    "description_ar": "حقيبة مقصورة بغطاء صلب من بلاستيك ABS سميك وتشطيب مقاوم للخدش، للرحلات القصيرة أو الحمل على الطائرة."
+  },
+  "the-fix-leah-triple-zipper-small-crossbody-bag-b074csvg98": {
+    "title_ar": "حقيبة كروس صغيرة Leah من The Fix بثلاثة سحّابات",
+    "description_ar": "حقيبة من جلد صناعي بتصميم مستوحى من حقائب الكاميرا، مع جيبين خارجيين وحزام قابل للفصل والتعديل."
+  },
+  "the-fix-zoe-studded-metallic-bowler-satchel-b074ct3ypn": {
+    "title_ar": "حقيبة Zoe من The Fix بلمسة معدنية ومسامير زينة",
+    "description_ar": "حقيبة مستطيلة بسطح لامع وصفّين من المسامير ومقبضين علويين. تضم حزام كتف قابلاً للفصل والتعديل، وجيباً داخلياً بسحّاب وجيباً خارجياً مفتوحاً."
+  },
+  "amazon-brand-the-fix-preston-leather-travel-tote-bag-dove-b078tb6wwp": {
+    "title_ar": "حقيبة سفر جلدية Preston من The Fix، بلون Dove",
+    "description_ar": "حقيبة سفر جلدية بجيبَين مفتوحَين وجيب بسحّاب."
+  },
+  "amazonbasics-2-piece-expandable-softside-luggage-suitcase-with-tsa-lock-and-wheels-set-black-b07bg4t6ry": {
+    "title_ar": "طقم حقيبتَي سفر ناعمتين قابلتين للتوسعة من AmazonBasics بقفل TSA وعجلات، أسود",
+    "description_ar": "سعة الحقيبتين 29 و70 لتراً. الأبعاد الخارجية مع العجلات 16.3 × 8.2 × 21.6 بوصة و20.6 × 11 × 27.9 بوصة."
+  },
+  "amazonbasics-25-checked-bag-purple-b07bl6rdw7": {
+    "title_ar": "حقيبة سفر AmazonBasics للأمتعة المسجّلة، 25 بوصة، أرجوانية",
+    "description_ar": "حقيبة أمتعة مسجّلة مقاس 25 بوصة من AmazonBasics باللون الأرجواني."
+  },
+  "amazonbasics-premium-expandable-softside-spinner-luggage-with-tsa-lock-53-cm-olive-b07bl6rg6n": {
+    "title_ar": "حقيبة سفر ناعمة قابلة للتوسعة AmazonBasics Premium بقفل TSA، 53 سم، زيتونية",
+    "description_ar": "حقيبة مقصورة بقفل TSA مدمج وأربع عجلات دوّارة مزدوجة ومقبض قابل للسحب."
+  },
+  "amazonbasics-premium-hardside-spinner-luggage-with-built-in-tsa-lock-red-red-t1916-16-b07c3s9564": {
+    "title_ar": "حقيبة سفر صلبة AmazonBasics Premium بقفل TSA، حمراء، T1916-16",
+    "description_ar": "حقيبة بعجلات دوّارة وهيكل من البولي كربونات المتين والمرن، مع قفل TSA مدمج. تناسب الرحلات القصيرة أو الحمل على الطائرة."
+  },
+  "amazonbasics-dog-cage-with-door-metal-collapsible-56-cm-black-b018ycth7w": {
+    "title_ar": "قفص كلاب معدني قابل للطي من AmazonBasics، 56 سم، أسود",
+    "description_ar": "قفص معدني قابل للطي، يتوفر بباب واحد أو بابين حسب الاختيار. يحتوي الباب على مزلاجين لزيادة الأمان."
+  },
+  "amazonbasics-single-door-double-door-folding-metal-dog-or-pet-crate-kennel-with-tray-30-x-19-x-b018ycu2cq": {
+    "title_ar": "قفص حيوانات معدني قابل للطي من AmazonBasics مع صينية، 30 × 19 × 21 بوصة",
+    "description_ar": "قفص مع صينية سفلية يتوفر بباب واحد أو بابين. نسخة الباب الواحد تُفتح من الأمام وتحتوي على مزلاجين منزلقين."
+  },
+  "amazonbasics-elevated-pet-bed-and-replacement-cover-set-small-b01ejqbfja": {
+    "title_ar": "سرير حيوانات أليفة مرتفع من AmazonBasics مع غطاء بديل، صغير",
+    "description_ar": "يتضمن سريراً مرتفعاً صغيراً وغطاءً بديلاً من قماش شبكي يسمح بتدفق الهواء ويساعد على إبقاء الحيوان مرتاحاً."
+  },
+  "amazonbasics-100-cornstarch-waste-bags-16-rolls-b071hq13tr": {
+    "title_ar": "أكياس فضلات AmazonBasics من نشا الذرة 100%، 16 لفة",
+    "description_ar": "عبوة من 16 لفة من أكياس جمع الفضلات المصنوعة من نشا الذرة بنسبة 100%."
+  },
+  "whole-paws-lamb-dinner-dog-food-3-5-oz-b074h5j959": {
+    "title_ar": "طعام كلاب Whole Paws بلحم الضأن، 3.5 أونصة",
+    "description_ar": "وجبة للكلاب من Whole Foods Market، مصممة لتلبية مستويات العناصر الغذائية المحددة من AAFCO لتغذية الصيانة."
+  },
+  "amazon-basics-plastic-panel-pet-cage-b074mc4jtm": {
+    "title_ar": "قفص حيوانات أليفة بألواح بلاستيكية من Amazon Basics",
+    "description_ar": "قفص للحيوانات الأليفة مكوّن من ألواح بلاستيكية."
+  },
+  "amazonbasics-foldable-metal-pet-exercise-and-playpen-42-b07584tryh": {
+    "title_ar": "حظيرة لعب وتمرين معدنية قابلة للطي من AmazonBasics، 42 بوصة",
+    "description_ar": "حظيرة متنقلة للاستخدام داخل المنزل وخارجه، تناسب الكلاب حتى ارتفاع 26 بوصة. مصنوعة من الحديد المتين بتشطيب أسود مقاوم للصدأ."
+  },
+  "lara-lillian-women-s-tori-riding-boot-tan-10-m-us-b00mwqc5y4": {
+    "title_ar": "حذاء ركوب نسائي Tori من Lara + Lillian، بني فاتح، مقاس 10 M أمريكي",
+    "description_ar": "حذاء ركوب نسائي من Lara + Lillian باللون البني الفاتح ومقاس 10 M وفق القياس الأمريكي."
+  },
+  "franklin-freeman-men-s-miller-double-monk-strap-chocolate-7-5-m-us-b010s64eg6": {
+    "title_ar": "حذاء رجالي Miller بإبزيمين من Franklin & Freeman، بني شوكولاتة، مقاس 7.5 M أمريكي",
+    "description_ar": "حذاء رجالي بإبزيمين على طراز Monk Strap، من Franklin & Freeman، إحدى علامات Amazon."
+  },
+  "sixth-love-women-s-quilted-ankle-bootie-wine-8-m-us-b0142rws2o": {
+    "title_ar": "بوت نسائي مبطّن حتى الكاحل من Sixth & Love، خمري، مقاس 8 M أمريكي",
+    "description_ar": "بوت قصير بتنجيد مبطّن ولون خمري، بمقاس أمريكي 8 B(M)."
+  },
+  "sixth-love-women-s-ankle-bootie-mahogany-6-m-us-b0142ryvzq": {
+    "title_ar": "بوت نسائي حتى الكاحل من Sixth & Love، ماهوغاني، مقاس 6 M أمريكي",
+    "description_ar": "بوت قصير بلون خشب الماهوغاني، بمقاس أمريكي 6 B(M)."
+  },
+  "find-men-s-amz29-01-brogues-black-us-6-5-b01mr4mrae": {
+    "title_ar": "حذاء بروغ رجالي Amz29/01 من find.، أسود، مقاس 6.5 أمريكي",
+    "description_ar": "حذاء كلاسيكي بجزء علوي من الجلد الناعم المصقول، مع ثقوب زخرفية تمتد من المقدمة إلى الجانبين."
+  },
+  "find-men-s-desert-boots-with-brushed-leather-and-lace-ups-b01mr9eepr": {
+    "title_ar": "بوت صحراوي رجالي من find. بجلد مصقول وأربطة",
+    "description_ar": "بوت رجالي بجزء علوي من الجلد ذي الملمس المصقول وإغلاق برباط."
+  },
+  "amazon-brand-the-fix-women-s-finley-dome-stud-slide-sandal-black-7-b-us-b01mrbh5lg": {
+    "title_ar": "صندل نسائي Finley من The Fix بمسامير قبّبية، أسود، مقاس 7 B أمريكي",
+    "description_ar": "صندل سهل الارتداء من الشمواه، مزين بمسامير قبّبية لامعة وبكعب بسيط."
+  },
+  "find-women-s-western-pull-grey-5-uk-b01ms836fm": {
+    "title_ar": "بوت نسائي Western Pull من find.، رمادي، مقاس 5 بريطاني",
+    "description_ar": "بوت نسائي سهل الارتداء من جلد الشمواه بكعب منخفض."
+  },
+  "the-fix-women-s-foley-tassel-slide-sandal-black-6-5-b-us-b01mscv2x7": {
+    "title_ar": "صندل نسائي Foley من The Fix بشراشيب، أسود، مقاس 6.5 B أمريكي",
+    "description_ar": "صندل سهل الارتداء من الطبقة العليا لجلد البقر الأسود بنقشة جلد التمساح وشراشيب كبيرة."
+  },
+  "amazon-brand-206-collective-women-s-madison-ballet-flat-navy-9-b-us-b01mse5fsh": {
+    "title_ar": "حذاء باليه نسائي Madison من 206 Collective، كحلي، مقاس 9 B أمريكي",
+    "description_ar": "حذاء مسطح سهل الارتداء من الشمواه الناعم، بفيونكة عند المقدمة وحافة مرنة."
+  },
+  "the-fix-amazon-brand-women-s-french-floral-embroidery-slide-slip-on-loafer-havana-tan-6-5-b-us-b01mtei8m6": {
+    "title_ar": "حذاء لوفر نسائي French من The Fix بتطريز زهور، لون Havana Tan، مقاس 6.5 B أمريكي",
+    "description_ar": "حذاء من الشمواه البني الفاتح بمقدمة محددة وتطريز زهور وحزام عرضي، مفتوح من الخلف وبكعب بسيط."
+  },
+  "the-fix-amazon-brand-women-s-bond-studded-block-heel-dress-sandal-matte-silver-mirror-10-b-us-b01mteibyl": {
+    "title_ar": "صندل مناسبات نسائي Bond من The Fix بكعب عريض ومسامير، فضي مرآتي مطفأ، مقاس 10 B أمريكي",
+    "description_ar": "صندل بنقشة جلد التمساح وكعب عريض متدرج وأحزمة قابلة للتعديل، مع أبازيم معدنية ومسامير متناسقة اللون."
+  },
+  "206-collective-amazon-brand-women-s-madison-ballet-flat-gold-metallic-8-5-b-us-b01mtftfme": {
+    "title_ar": "حذاء باليه نسائي Madison من 206 Collective، ذهبي معدني، مقاس 8.5 B أمريكي",
+    "description_ar": "حذاء مسطح سهل الارتداء من الجلد الكامل الحبيبات، مع فيونكة عند المقدمة وحافة مرنة."
+  },
+  "find-women-s-grays-boots-b01mubdmd5": {
+    "title_ar": "بوت نسائي Grays من find.",
+    "description_ar": "بوت بكعب سميك وغرز وتفاصيل مطاطية مستوحاة من أحذية Chelsea."
+  },
+  "amazon-brand-find-women-s-formal-fringed-loafers-b01muhwo28": {
+    "title_ar": "حذاء لوفر نسائي رسمي من find. بحواف مهدبة",
+    "description_ar": "حذاء رسمي مسطح سهل الارتداء بتصميم لوفر مهدّب."
+  },
+  "rivet-vibrant-medallion-rug-5-x-8-pink-b0714mjlpx": {
+    "title_ar": "سجادة Medallion من Rivet، وردية، 5 × 8 أقدام",
+    "description_ar": "سجادة وردية بنقشة زخرفية مركزية، بوبر من البولي بروبيلين 100% وقاعدة من الجوت 100%. مستوردة."
+  },
+  "stone-beam-mid-century-modern-blooming-medallion-rug-4-x-6-dark-grey-b071777yn3": {
+    "title_ar": "سجادة Blooming Medallion من Stone & Beam، رمادي داكن، 4 × 6 أقدام",
+    "description_ar": "سجادة بنقشة زهرية مركزية وطابع منتصف القرن، بوبر من البولي بروبيلين 100% وقاعدة من الجوت 100%. مستوردة."
+  },
+  "stone-beam-contemporary-border-jute-rug-2-6-x-8-natural-b0719stks9": {
+    "title_ar": "سجادة طويلة من الجوت بحواف من Stone & Beam، طبيعي، قدمان و6 بوصات × 8 أقدام",
+    "description_ar": "سجادة طويلة بتصميم عصري وحدود واضحة، مصنوعة من الجوت 100%. مستوردة."
+  },
+  "rivet-charcoal-distressed-medallion-area-rug-2-8-x-8-b0719stll8": {
+    "title_ar": "سجادة طويلة من Rivet بنقشة Medallion معتّقة، فحمية، قدمان و8 بوصات × 8 أقدام",
+    "description_ar": "سجادة بدرجة فحمية ومظهر معتّق، بوبر من البولي بروبيلين 100% وقاعدة من الجوت 100%. مستوردة."
+  },
+  "stone-beam-modern-textured-pattern-farmhouse-wool-area-rug-8-x-10-foot-aqua-b071j4vyjl": {
+    "title_ar": "سجادة صوف بنقشة بارزة من Stone & Beam، أزرق مائي، 8 × 10 أقدام",
+    "description_ar": "سجادة بطابع ريفي عصري بخامة من 76% صوف و24% رايون. مستوردة."
+  },
+  "stone-beam-contemporary-textured-jute-area-rug-5-x-7-foot-natural-b071shlflm": {
+    "title_ar": "سجادة جوت بنسيج بارز من Stone & Beam، طبيعي، 5 × 7 أقدام",
+    "description_ar": "سجادة عصرية بلون طبيعي ونسيج بارز، مصنوعة من الجوت 100%. مستوردة."
+  },
+  "stone-beam-contemporary-speckle-wool-runner-rug-2-3-x-7-6-copper-b071zj6bgg": {
+    "title_ar": "سجادة ممر من الصوف المنقّط من Stone & Beam، نحاسية، قدمان و3 بوصات × 7 أقدام و6 بوصات",
+    "description_ar": "سجادة ممر ضيقة بتصميم منقّط عصري، مصنوعة من الصوف 100%. مستوردة."
+  },
+  "stone-beam-modern-textured-pattern-farmhouse-wool-area-rug-8-x-10-foot-sand-b071zj6cd5": {
+    "title_ar": "سجادة صوف بنقشة بارزة من Stone & Beam، رملي، 8 × 10 أقدام",
+    "description_ar": "سجادة بطابع ريفي عصري بلون رملي، مصنوعة من 76% صوف و24% رايون. مستوردة."
+  },
+  "rivet-textured-zen-hand-woven-jute-area-rug-7-6-x-9-6-champagne-b071zj6ck3": {
+    "title_ar": "سجادة جوت Zen من Rivet منسوجة يدوياً، بلون شامبانيا، 7 أقدام و6 بوصات × 9 أقدام و6 بوصات",
+    "description_ar": "سجادة بنسيج بارز مصنوع يدوياً من الجوت 100%. مستوردة."
+  },
+  "rivet-woven-bordered-sisal-rug-8-x-10-natural-b0723dgnp6": {
+    "title_ar": "سجادة سيزال منسوجة بحواف من Rivet، طبيعي، 8 × 10 أقدام",
+    "description_ar": "سجادة منسوجة بلون طبيعي وحدود واضحة، مصنوعة من السيزال 100%. مستوردة."
+  }
+}

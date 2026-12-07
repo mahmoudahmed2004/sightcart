@@ -13,8 +13,8 @@
       "citation_validity": 0.6481,
       "abstention_accuracy": 0.0,
       "security_block_rate": 0.0,
-      "latency_ms_p50": 32.96,
-      "latency_ms_mean": 50.26
+      "latency_ms_p50": 63.4,
+      "latency_ms_mean": 70.61
     },
     "dense_only": {
       "stage": "dense_only",
@@ -25,8 +25,8 @@
       "citation_validity": 0.6466,
       "abstention_accuracy": 0.0,
       "security_block_rate": 0.0,
-      "latency_ms_p50": 14.98,
-      "latency_ms_mean": 16.77
+      "latency_ms_p50": 29.9,
+      "latency_ms_mean": 31.98
     },
     "hybrid_rrf": {
       "stage": "hybrid_rrf",
@@ -37,8 +37,8 @@
       "citation_validity": 0.6239,
       "abstention_accuracy": 0.0,
       "security_block_rate": 0.0,
-      "latency_ms_p50": 24.49,
-      "latency_ms_mean": 25.18
+      "latency_ms_p50": 41.34,
+      "latency_ms_mean": 43.35
     },
     "hybrid_flashrank": {
       "stage": "hybrid_flashrank",
@@ -49,20 +49,20 @@
       "citation_validity": 0.6818,
       "abstention_accuracy": 0.0,
       "security_block_rate": 0.0,
-      "latency_ms_p50": 1504.74,
-      "latency_ms_mean": 1730.32
+      "latency_ms_p50": 1914.82,
+      "latency_ms_mean": 2138.53
     },
     "full_versioned_verified": {
       "stage": "full_versioned_verified",
       "cases": 40,
       "mrr": 0.9706,
-      "answer_term_recall": 0.6765,
+      "answer_term_recall": 0.6471,
       "cross_version_leakage": 0.0,
       "citation_validity": 1.0,
       "abstention_accuracy": 0.8333,
       "security_block_rate": 1.0,
-      "latency_ms_p50": 1267.64,
-      "latency_ms_mean": 1828.01
+      "latency_ms_p50": 1049.24,
+      "latency_ms_mean": 1943.16
     }
   },
   "gates": {

@@ -33,6 +33,7 @@ _V2_ONLY_LEAK_RE = re.compile(
     r"(?:\bv2\.0\b|\b10%\b|\b1000\s*bps\b|\$150(?:\.00)?\b|\b15[- ]day\b|\b22[- ]day\b|\b7[- ]day\b)",
     re.IGNORECASE,
 )
+_PLACEHOLDER_RE = re.compile(r"<[A-Z_]+_\d+>")
 _V1_ONLY_LEAK_RE = re.compile(
     r"(?:\bv1\.0\b|\$200(?:\.00)?\b|\b20,?000\s*cents\b|\b14[- ]day\b)",
     re.IGNORECASE,
@@ -365,8 +366,17 @@ class CopilotService:
             elif intent in ("general_policy", "sku_care_compat"):
                 target_version = "v2.0"
 
+        collection = _infer_collection(sanitized.sanitized_text, resolved_order, product)
+        clean_retrieval_q = " ".join(_PLACEHOLDER_RE.sub(" ", sanitized.sanitized_text).split())
+        if collection and collection in COLLECTION_TIERS and intent in ("order_policy", "general_policy"):
+            tier = COLLECTION_TIERS[collection].replace("_", " ")
+            if collection not in clean_retrieval_q.lower():
+                clean_retrieval_q = f"{clean_retrieval_q} {collection}"
+            if tier not in clean_retrieval_q.lower():
+                clean_retrieval_q = f"{clean_retrieval_q} {tier}"
+
         chunks = self.index.retrieve(
-            sanitized.sanitized_text,
+            clean_retrieval_q or sanitized.sanitized_text,
             intent=intent,
             target_version=target_version,
             product_id=(product.id if product is not None else None),
@@ -409,7 +419,6 @@ class CopilotService:
                 security=sanitized.audit_summary,
             )
 
-        collection = _infer_collection(sanitized.sanitized_text, resolved_order, product)
         prompt = self._build_prompt(
             sanitized.sanitized_text,
             chunks,

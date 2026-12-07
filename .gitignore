@@ -1,7 +1,11 @@
 # Local environment, caches, and handoff artifacts
 .handoff/
 artifacts/
+sightcart-demo-snapshot/
 .venv/
+.env
+.env.*
+!.env.example
 __pycache__/
 .pytest_cache/
 .ruff_cache/

@@ -1,7 +1,7 @@
 # Sightcart Unified AI Commerce Platform — Software Requirements Specification
 
-**Status:** Approved Planning Baseline (Aligned with Codex Architecture Review Session `01a24be6-ac03-76b2-a00a-f152243e83f8`)  
-**Repository:** `d:\.AI\sightcart`  
+This document records the original design requirements. For current behavior, see the [implementation architecture](platform-architecture.md) and [evaluation reports](evaluation.md).
+
 **Scope:** End-to-end unification of Sightcart Storefront Completion (Auth, Guest Merge, Profile, Rich PDP, Normalized Commerce v2), Security Gate & Versioned Hybrid RAG Copilot + CI Eval Gates, and Stateful Crash-Safe HITL Returns, `SigLIP 2` Visual Defect Triage & Smart Exchange Agent + Merchant `/ops` Console.
 
 ---

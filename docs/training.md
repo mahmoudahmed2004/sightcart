@@ -4,7 +4,7 @@ Use the self-contained [Colab notebook](../notebooks/sightcart_abo_30k_colab.ipy
 
 The encoder is frozen. Training learns feature weights with a symmetric contrastive loss on different photos of the same SKU. Validation selects an epoch and strength. An independently evaluated test comparison records whether the candidate is eligible for the local demo. Complete embedding shards resume from Google Drive. The notebook exports an NPZ, metrics and the source manifest.
 
-The application loads a validated export from `artifacts/visual-adapter.npz` on startup. It applies the same transform to existing gallery vectors and new query vectors with no additional model pass. The health endpoint shows whether the adapter is active.
+When the visual index initializes, the application uses a validated export from `artifacts/visual-adapter.npz` if available, otherwise it uses the bundled adapter in `models/`. It applies the same transform to gallery and query vectors with no additional encoder pass. The health endpoint reports whether the adapter is active.
 
 Dataset and images © Amazon.com, [Amazon Berkeley Objects](https://registry.opendata.aws/amazon-berkeley-objects/) under CC BY 4.0. The model starts from [SigLIP 2 Base](https://arxiv.org/abs/2502.14786).
 

@@ -1,6 +1,6 @@
 # Storefront photography
 
-Catalog images © Amazon.com, from Amazon Berkeley Objects. Dataset and benchmarks by Matthieu Guillaumin, Thomas Dideriksen, Kenan Deng, Himanshu Arora, Jasmine Collins and Jitendra Malik. Images resized, compressed and cropped for layout. Display titles shortened from catalog metadata. The result sequence is an authored design example.
+The Amazon Berkeley Objects catalog photographs are © Amazon.com. Product photos are resized, compressed, and cropped for display. The demo catalog also includes DummyJSON fixtures. The [current application screenshots](demo.md) show those fixtures and seeded demo accounts, while the [identity preview](identity.md) shows the original design study.
 
 [Dataset and attribution](https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/README.md) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 

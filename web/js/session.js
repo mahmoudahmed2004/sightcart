@@ -124,6 +124,12 @@ export async function bootstrapSession(force = false) {
     try {
       const data = await authApi.me();
       return applyPrincipalPayload(data);
+    } catch (err) {
+      if (err && (err.status === 401 || err.status === 409)) {
+        const recovered = await authApi.me();
+        return applyPrincipalPayload(recovered, { identityChanged: true });
+      }
+      throw err;
     } finally {
       sessionState.loading = false;
       bootstrapPromise = null;

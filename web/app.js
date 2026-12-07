@@ -5053,6 +5053,12 @@ let activePdpCleanup = null;
     });
     bootstrapSession()
       .then(function () {
+        if (state.route.view === 'catalog' && state.catalog.error) {
+          loadCatalog(state.route.q || '', state.route.collection || '');
+          if (!state.route.q && !state.route.collection) {
+            loadHomeContext();
+          }
+        }
         if (state.route.view === 'order' || state.route.view === 'profile' || state.route.view === 'ops') {
           render();
         }

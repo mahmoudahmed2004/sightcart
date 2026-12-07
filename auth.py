@@ -524,6 +524,10 @@ async def auth_middleware_handler(request: Request, call_next, identity: Identit
         principal, new_guest_raw = identity.resolve_principal(request, create_guest=is_read)
     except HTTPException as exc:
         resp = JSONResponse(status_code=exc.status_code, content={"detail": exc.detail})
+        if exc.status_code == 401:
+            resp.delete_cookie(SESSION_COOKIE)
+        elif exc.status_code == 409:
+            resp.delete_cookie(GUEST_COOKIE)
         resp.headers["Cache-Control"] = "no-store"
         return resp
 

@@ -138,6 +138,6 @@ def ai_router() -> APIRouter:
             citation_count=len(resp.citations),
             latency_ms=latency_ms,
         )
-        return resp.to_dict()
+        return {**resp.to_dict(), "display_query": sanitized.sanitized_text}
 
     return router

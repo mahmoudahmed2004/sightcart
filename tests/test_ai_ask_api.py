@@ -108,6 +108,9 @@ def test_pii_redaction_summary_and_redacted_telemetry(ai_client):
     assert sec["blocked"] is False
     assert sec["redaction_count"] == 2
     assert sec["entity_types"] == {"CREDIT_CARD": 1, "EMAIL": 1}
+    assert data["display_query"] == (
+        "My card <CREDIT_CARD_1> and email <EMAIL_1>: what is the return window for my order?"
+    )
     assert "4532" not in str(data)
     assert "ava.private" not in str(data)
 
@@ -140,6 +143,7 @@ def test_pii_redaction_summary_and_redacted_telemetry(ai_client):
     assert intro_data["citations"]
     assert all(c["version"] == "v1.0" for c in intro_data["citations"])
     assert intro_data["security"]["entity_types"] == {"EMAIL": 1}
+    assert "<EMAIL_1>" in intro_data["display_query"]
     assert "ava@test.com" not in str(intro_data)
     assert len(recorded_events) == 1
     assert "ava@test.com" not in str(recorded_events[0])

@@ -69,7 +69,6 @@ jobs:
         env:
           SIGHTCART_EAGER_VISION: "0"
           SIGHTCART_DEMO_MODE: "1"
-          SIGHTCART_LOOPBACK_SMOKE_COMPAT: "1"
         run: |
           python -m uvicorn server:app --host 127.0.0.1 --port 8791 &
           SERVER_PID=$!

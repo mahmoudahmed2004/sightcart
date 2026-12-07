@@ -14,6 +14,11 @@ def check(base, photo):
             response.raise_for_status()
             return response.json()
 
+        for session in (buyer, stranger):
+            me = session.get(base + "/api/auth/me", timeout=10)
+            me.raise_for_status()
+            session.headers["X-Sightcart-CSRF"] = me.json()["csrf_token"]
+
         health = send("GET", "/api/health")
         assert health["sandbox"]
         products = send("GET", "/api/store/catalog")["products"]
@@ -50,13 +55,18 @@ def check(base, photo):
         retry = winner.post(base + "/api/checkout", json=checkout, timeout=10)
         assert retry.json()["id"] == order["id"]
         assert other.get(path, timeout=10).status_code == 404
-        for action, status in (("pay", "paid"), ("pay", "paid"), ("refund", "refunded"), ("refund", "refunded")):
-            assert winner.post(path + "/" + action, timeout=10).json()["status"] == status
+        for action, status in (("pay", "paid"), ("refund", "refunded")):
+            for _ in range(2):
+                response = winner.post(path + "/" + action, timeout=10)
+                response.raise_for_status()
+                assert response.json()["status"] == status
         assert send("GET", "/api/store/products/" + product["slug"])["product"]["stock"] == quantity
         other.post(base + "/api/cart/items", json={**item, "quantity": 0}, timeout=10).raise_for_status()
         assert send("POST", "/api/cart/items", json=item)["subtotal_cents"] == cart["subtotal_cents"]
         send("POST", "/api/cart/items", json={**item, "quantity": 0})
-        print(f"{len(products)} products; text, detail, guest isolation, stock race, payment and refund passed.")
+        print(
+            f"{len(products)} products; text, detail, guest isolation, stock race, payment and refund passed."
+        )
 
 
 if __name__ == "__main__":

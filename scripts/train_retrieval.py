@@ -102,7 +102,8 @@ def encode(rows, cache, device):
     with ThreadPoolExecutor(max_workers=24) as pool:
         for offset in range(0, len(rows), 128):
             batch = rows[offset:offset + 128]
-            fingerprint = hashlib.sha256((REVISION + "\n".join(r["image_id"] for r in batch)).encode()).hexdigest()[:24]
+            batch_ids = "\n".join(row["image_id"] for row in batch)
+            fingerprint = hashlib.sha256((REVISION + batch_ids).encode()).hexdigest()[:24]
             shard = cache / f"{fingerprint}.npz"
             if not shard.exists():
                 if model is None:
@@ -131,13 +132,15 @@ def build_arrays(manifest, cache, device):
     arrays, seen = {}, set()
     # Assign duplicate pixels to the held-out test before validation and training.
     for split in ("test", "val", "train"):
-        vectors, keys = zip(*encode(manifest[split], cache, device))
+        vectors, keys = zip(*encode(manifest[split], cache, device), strict=True)
         groups = defaultdict(list)
         for row, vector, key in zip(manifest[split], np.concatenate(vectors), sum(keys, []), strict=True):
             if key not in seen:
                 groups[row["group_id"]].append(vector)
                 seen.add(key)
-        arrays[split] = [torch.tensor(np.stack(group), device=device) for group in groups.values() if len(group) >= 2]
+        arrays[split] = [
+            torch.tensor(np.stack(group), device=device) for group in groups.values() if len(group) >= 2
+        ]
     return arrays
 
 
@@ -226,11 +229,19 @@ def run(cache, output, train_images, val_images, test_images, epochs, device, re
     weights, validation_runs, base_val = fit(arrays, device, epochs)
     base_test = measure(arrays["test"], torch.ones_like(weights))
     adapted = measure(arrays["test"], weights)
-    promoted = max(m["mrr"] for m in validation_runs.values()) > base_val["mrr"] and adapted["mrr"] > base_test["mrr"]
-    report = {"encoder_revision": REVISION, "device": str(device), "selected": {s:len(r) for s,r in manifest.items()},
-              "usable": {s:sum(map(len,g)) for s,g in arrays.items()}, "validation_baseline": base_val,
-              "validation_runs": validation_runs, "test_baseline": base_test, "test_adapted": adapted,
-              "promoted": promoted}
+    best_validation_mrr = max(metrics["mrr"] for metrics in validation_runs.values())
+    promoted = best_validation_mrr > base_val["mrr"] and adapted["mrr"] > base_test["mrr"]
+    report = {
+        "encoder_revision": REVISION,
+        "device": str(device),
+        "selected": {split: len(rows) for split, rows in manifest.items()},
+        "usable": {split: sum(map(len, groups)) for split, groups in arrays.items()},
+        "validation_baseline": base_val,
+        "validation_runs": validation_runs,
+        "test_baseline": base_test,
+        "test_adapted": adapted,
+        "promoted": promoted,
+    }
     np.savez(output / "visual-adapter.npz", model="siglip2", revision=REVISION,
              weights=weights.cpu().numpy(), promoted=promoted)
     (output / "metrics.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")

@@ -75,11 +75,14 @@ def main():
     products = [p for p in catalog["products"] if p["id"] < 1000]
     seen, seen_skus, credits = set(), set(), []
     for category, collection, kind, count, price in GROUPS:
+        product_types = {category} if isinstance(category, str) else set(category)
         added = 0
         for row in items:
             key = row.get("main_image_id")
             names = values(row, "item_name")
-            if not set((category,) if isinstance(category, str) else category).intersection(values(row, "product_type")) or not names or key not in lookup or key in seen:
+            if not product_types.intersection(values(row, "product_type")):
+                continue
+            if not names or key not in lookup or key in seen:
                 continue
             title = names[0].split(" – ", 1)[-1]
             normalized = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")[:95].rstrip("-")

@@ -142,8 +142,9 @@ function renderDrawer() {
     turns.forEach((turn, turnIdx) => {
       const turnWrap = el('div', 'copilot-turn');
 
-      const userBubble = el('div', 'copilot-bubble copilot-bubble--user', turn.displayQuery);
-      turnWrap.appendChild(userBubble);
+      if (turn.displayQuery) {
+        turnWrap.appendChild(el('div', 'copilot-bubble copilot-bubble--user', turn.displayQuery));
+      }
 
       if (turn.security && turn.security.redaction_count > 0) {
         const redBanner = el('div', 'copilot-redaction-banner');
@@ -282,7 +283,6 @@ async function submitQuestion(rawQuery) {
 
   const turnIndex = turns.length;
   turns.push({
-    displayQuery: rawQuery,
     loading: true,
     answer: '',
     citations: [],
@@ -306,7 +306,7 @@ async function submitQuestion(rawQuery) {
     });
 
     turns[turnIndex] = {
-      displayQuery: rawQuery,
+      displayQuery: typeof data.display_query === 'string' ? data.display_query : '',
       loading: false,
       answer: data.answer || '',
       citations: Array.isArray(data.citations) ? data.citations : [],
@@ -327,7 +327,6 @@ async function submitQuestion(rawQuery) {
         typeof detail === 'object' &&
         (detail.code === 'prompt_injection_detected' || detail.code === 'security_gate_error');
       turns[turnIndex] = {
-        displayQuery: rawQuery,
         loading: false,
         answer: (err && err.message) || 'Could not contact Copilot.',
         citations: [],

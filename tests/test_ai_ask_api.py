@@ -103,6 +103,7 @@ def test_pii_redaction_summary_and_redacted_telemetry(ai_client):
     )
     assert res.status_code == 200
     data = res.json()
+    assert data["abstained"] is False
     sec = data["security"]
     assert sec["blocked"] is False
     assert sec["redaction_count"] == 2
@@ -117,6 +118,31 @@ def test_pii_redaction_summary_and_redacted_telemetry(ai_client):
     assert "4532" not in str(trace)
     assert "ava.private" not in str(trace)
     assert "ava@sightcart.demo" not in str(trace)
+
+    # Conversational PII lead-in ("My email is ...") must not trigger false abstention
+    recorded_events.clear()
+    res_intro = ai_client.post(
+        "/api/ai/ask",
+        json={
+            "query": (
+                "My email is ava@test.com \u2014 "
+                "what is the restocking fee for opened headphones on this order?"
+            ),
+            "order_id": "ord-ava-v1-audio",
+        },
+        headers={"X-Sightcart-CSRF": ava_csrf},
+    )
+    assert res_intro.status_code == 200
+    intro_data = res_intro.json()
+    assert intro_data["abstained"] is False
+    assert intro_data["policy_version_locked"] == "v1.0"
+    assert "0%" in intro_data["answer"]
+    assert intro_data["citations"]
+    assert all(c["version"] == "v1.0" for c in intro_data["citations"])
+    assert intro_data["security"]["entity_types"] == {"EMAIL": 1}
+    assert "ava@test.com" not in str(intro_data)
+    assert len(recorded_events) == 1
+    assert "ava@test.com" not in str(recorded_events[0])
 
 
 def test_prompt_injection_blocked_before_retrieval_with_400(ai_client):

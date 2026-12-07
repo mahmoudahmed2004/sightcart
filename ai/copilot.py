@@ -34,6 +34,14 @@ _V2_ONLY_LEAK_RE = re.compile(
     re.IGNORECASE,
 )
 _PLACEHOLDER_RE = re.compile(r"<[A-Z_]+_\d+>")
+_PII_CLAUSE_RE = re.compile(
+    r"\b(?:(?:my|our)\s+)?(?:(?:and|or)\s+)?"
+    r"(?:e-?mail(?:\s+address)?|credit\s+card|debit\s+card|card(?:\s+number)?|"
+    r"phone(?:\s+number)?|mobile(?:\s+number)?|tel(?:ephone)?|iban|bank\s+account|"
+    r"shipping\s+address|street\s+address|address|api\s+key|secret|token)"
+    r"(?:\s*(?:is|=|:))?\s*<[A-Z_]+_\d+>\s*[,;:.!\-\u2013\u2014]*",
+    re.IGNORECASE,
+)
 _V1_ONLY_LEAK_RE = re.compile(
     r"(?:\bv1\.0\b|\$200(?:\.00)?\b|\b20,?000\s*cents\b|\b14[- ]day\b)",
     re.IGNORECASE,
@@ -367,7 +375,8 @@ class CopilotService:
                 target_version = "v2.0"
 
         collection = _infer_collection(sanitized.sanitized_text, resolved_order, product)
-        clean_retrieval_q = " ".join(_PLACEHOLDER_RE.sub(" ", sanitized.sanitized_text).split())
+        clean_retrieval_q = _PII_CLAUSE_RE.sub(" ", sanitized.sanitized_text)
+        clean_retrieval_q = " ".join(_PLACEHOLDER_RE.sub(" ", clean_retrieval_q).split())
         if collection and collection in COLLECTION_TIERS and intent in ("order_policy", "general_policy"):
             tier = COLLECTION_TIERS[collection].replace("_", " ")
             if collection not in clean_retrieval_q.lower():
